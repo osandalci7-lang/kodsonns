@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+.pg-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;}
+.pg-title{font-size:18px;font-weight:600;color:#323130;}
+.pg-btn{height:32px;padding:0 16px;background:#0078d4;color:white;border:none;border-radius:4px;font-size:13px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;}
+.pg-btn:hover{background:#106ebe;}
+.pg-btn.ghost{background:transparent;color:#323130;border:1px solid #edebe9;text-decoration:none;}
+.pg-btn.ghost:hover{background:#f3f2f1;}
+.ep-card{background:#fff;border:1px solid #edebe9;border-radius:6px;overflow:hidden;margin-bottom:16px;}
+.ep-card-header{padding:12px 20px;border-bottom:1px solid #edebe9;font-size:13px;font-weight:600;color:#323130;display:flex;align-items:center;gap:8px;}
+.ep-card-body{padding:20px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:14px;}
+.form-group{margin-bottom:14px;}
+.form-group label{display:block;font-size:12px;color:#605e5c;margin-bottom:4px;font-weight:500;}
+.form-group input,.form-group select,.form-group textarea{width:100%;border:1px solid #edebe9;border-radius:4px;padding:6px 8px;font-size:13px;color:#323130;background:#fff;outline:none;box-sizing:border-box;}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:#0078d4;}
+.form-group input[type=number]{height:32px;}
+.form-group textarea{font-family:monospace;font-size:12px;resize:vertical;min-height:220px;line-height:1.5;}
+.lang-tabs{display:flex;border-bottom:1px solid #edebe9;margin-bottom:16px;}
+.lang-tab{padding:8px 16px;font-size:13px;color:#605e5c;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;}
+.lang-tab.active{color:#0078d4;border-bottom-color:#0078d4;font-weight:600;}
+.lang-panel{display:none;}
+.lang-panel.active{display:block;}
+.preview-box{background:#faf9f8;border:1px solid #edebe9;border-radius:6px;padding:16px;margin-top:8px;font-size:13px;line-height:1.7;color:#374151;min-height:60px;}
+.preview-box .highlight{background:#fef9c3;border-left:4px solid #f59e0b;padding:10px 14px;border-radius:0 6px 6px 0;margin:10px 0;font-weight:600;}
+.preview-box .danger{background:#fee2e2;border-left:4px solid #ef4444;padding:10px 14px;border-radius:0 6px 6px 0;margin:10px 0;font-weight:600;color:#991b1b;}
+.preview-box .info-box{background:#dbeafe;border-left:4px solid #3b82f6;padding:10px 14px;border-radius:0 6px 6px 0;margin:10px 0;}
+.preview-box .contact-box{background:#0b1f4d;color:white;border-radius:10px;padding:14px;margin:10px 0;text-align:center;}
+.preview-box .contact-box h3{font-size:15px;margin-bottom:10px;color:#93c5fd;}
+.preview-box .contact-item{margin:6px 0;font-size:13px;}
+.preview-box .contact-item strong{color:#fbbf24;}
+.preview-box ul{padding-left:20px;margin-top:8px;}
+.preview-box ul li{margin-bottom:6px;}
+.preview-box .two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0;}
+.preview-box .card{background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;padding:12px;}
+.preview-box .card h4{color:#0b1f4d;margin-bottom:6px;font-size:13px;}
+.hint{font-size:11px;color:#a19f9d;margin-top:4px;}
+@media(max-width:700px){.form-row{grid-template-columns:1fr;}}
+</style>
+
+<div class="pg-header">
+  <div class="pg-title">
+    {% if slide %}Edit Slide #{{ slide[2] }} — {{ slide[1]|title }} Safety{% else %}Add New Slide{% endif %}
+  </div>
+  <a href="/admin/slides" class="pg-btn ghost">← Back to Slides</a>
+</div>
+
+<form method="post" action="{% if slide %}/admin/slides/{{ slide[0] }}/edit{% else %}/admin/slides/add{% endif %}">
+
+  <div class="ep-card">
+    <div class="ep-card-header">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="1" y="1" width="12" height="12" rx="1.5"/><path d="M4 4h6M4 7h6M4 10h3"/></svg>
+      Slide Settings
+    </div>
+    <div class="ep-card-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Page Type</label>
+          <select name="page_type">
+            <option value="visitor" {% if page_type == 'visitor' %}selected{% endif %}>Visitor Safety</option>
+            <option value="customer" {% if page_type == 'customer' %}selected{% endif %}>Customer Safety</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Slide Number (order)</label>
+          <input type="number" name="slide_number" min="1" max="999"
+                 value="{{ slide[2] if slide else next_num }}" required>
+          <div class="hint">Slides are shown in ascending order by this number.</div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>🇬🇧 Title (English)</label>
+          <input type="text" name="title_en" value="{{ slide[3] if slide else '' }}" required placeholder="e.g. Welcome to Norden Shipyard">
+        </div>
+        <div class="form-group">
+          <label>🇳🇱 Title (Nederlands)</label>
+          <input type="text" name="title_nl" value="{{ slide[4] if slide else '' }}" required placeholder="e.g. Welkom bij Norden Shipyard">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ep-card">
+    <div class="ep-card-header">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 3h10M2 7h7M2 11h5"/></svg>
+      Slide Content (HTML)
+    </div>
+    <div class="ep-card-body">
+      <p style="font-size:12px;color:#605e5c;margin-bottom:12px;">
+        Enter raw HTML for each language. Available CSS classes:
+        <code style="background:#f3f2f1;padding:1px 4px;border-radius:3px;">highlight</code>
+        <code style="background:#f3f2f1;padding:1px 4px;border-radius:3px;">danger</code>
+        <code style="background:#f3f2f1;padding:1px 4px;border-radius:3px;">info-box</code>
+        <code style="background:#f3f2f1;padding:1px 4px;border-radius:3px;">contact-box / contact-item</code>
+        <code style="background:#f3f2f1;padding:1px 4px;border-radius:3px;">two-col / card</code>
+        <code style="background:#f3f2f1;padding:1px 4px;border-radius:3px;">yard-photo / safety-plan</code>
+      </p>
+
+      <div class="lang-tabs">
+        <div class="lang-tab active" onclick="switchLang('en', this)">🇬🇧 English</div>
+        <div class="lang-tab" onclick="switchLang('nl', this)">🇳🇱 Nederlands</div>
+      </div>
+
+      <div id="panel-en" class="lang-panel active">
+        <div class="form-group">
+          <label>English Content HTML</label>
+          <textarea name="content_en" id="ta-en" oninput="updatePreview('en')" placeholder="<p>Your English content here...</p>">{{ slide[5] if slide else '' }}</textarea>
+        </div>
+        <div style="font-size:12px;color:#605e5c;margin-bottom:6px;font-weight:500;">Preview:</div>
+        <div class="preview-box" id="preview-en"></div>
+      </div>
+
+      <div id="panel-nl" class="lang-panel">
+        <div class="form-group">
+          <label>Dutch Content HTML</label>
+          <textarea name="content_nl" id="ta-nl" oninput="updatePreview('nl')" placeholder="<p>Uw Nederlandse inhoud hier...</p>">{{ slide[6] if slide else '' }}</textarea>
+        </div>
+        <div style="font-size:12px;color:#605e5c;margin-bottom:6px;font-weight:500;">Voorbeeld:</div>
+        <div class="preview-box" id="preview-nl"></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:4px;">
+    <a href="/admin/slides" class="pg-btn ghost">Cancel</a>
+    <button type="submit" class="pg-btn">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6l3 3 5-5"/></svg>
+      {% if slide %}Save Changes{% else %}Create Slide{% endif %}
+    </button>
+  </div>
+</form>
+
+<script>
+function switchLang(lang, tabEl) {
+  document.querySelectorAll('.lang-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.lang-panel').forEach(p => p.classList.remove('active'));
+  tabEl.classList.add('active');
+  document.getElementById('panel-' + lang).classList.add('active');
+}
+
+function updatePreview(lang) {
+  const html = document.getElementById('ta-' + lang).value;
+  document.getElementById('preview-' + lang).innerHTML = html;
+}
+
+// Init previews on load
+document.addEventListener('DOMContentLoaded', function() {
+  updatePreview('en');
+  updatePreview('nl');
+});
+</script>
+{% endblock %}

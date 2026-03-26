@@ -1,0 +1,11 @@
+<div class="topbar">
+    <div class="logo">
+        <a href="/dashboard">Norden Safety</a>
+    </div>
+
+    <div class="menu">
+        <a href="/dashboard">{{ t("dashboard") if t is defined else "Dashboard" }}</a>
+        <a href="/settings">{{ t("settings") if t is defined else "Settings" }}</a>
+        <a href="/logout">{{ t("logout") if t is defined else "Logout" }}</a>
+    </div>
+</div>

@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+.pg-btn{height:32px;padding:0 16px;background:#0078d4;color:white;border:none;border-radius:4px;font-size:13px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;}
+.pg-btn:hover{background:#106ebe;}
+.pg-btn-outline{background:#fff;color:#0078d4;border:1px solid #0078d4;}
+.pg-btn-outline:hover{background:#deecf9;}
+.pg-btn-success{background:#107c10;border:none;}
+.pg-btn-success:hover{background:#0b5e0b;}
+.pg-btn-danger{background:#c50f1f;border:none;}
+.pg-btn-danger:hover{background:#a00e1a;}
+.detail-layout{display:grid;grid-template-columns:1fr 280px;gap:20px;align-items:start;}
+.info-card{background:#fff;border:1px solid #edebe9;border-radius:6px;margin-bottom:20px;}
+.info-card-header{padding:12px 16px;border-bottom:1px solid #edebe9;font-weight:600;font-size:14px;color:#323130;}
+.info-card-body{padding:16px;}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.info-item .lbl{font-size:12px;color:#605e5c;margin-bottom:2px;}
+.info-item .val{font-size:14px;color:#323130;font-weight:500;}
+.badge{display:inline-block;padding:3px 12px;border-radius:12px;font-size:12px;font-weight:600;}
+.badge-draft{background:#fff4ce;color:#835c00;}
+.badge-approved{background:#dff6dd;color:#107c10;}
+.badge-ordered{background:#deecf9;color:#0078d4;}
+.badge-received{background:#e8f5e9;color:#1b5e20;}
+.badge-cancelled{background:#fde7e9;color:#c50f1f;}
+.items-table{width:100%;border-collapse:collapse;}
+.items-table th{padding:10px 16px;text-align:left;font-size:12px;font-weight:600;color:#605e5c;background:#faf9f8;border-bottom:1px solid #edebe9;}
+.items-table td{padding:10px 16px;font-size:13px;color:#323130;border-bottom:1px solid #edebe9;}
+.items-table tfoot td{padding:10px 16px;font-weight:700;font-size:14px;background:#faf9f8;border-top:2px solid #edebe9;}
+.items-table tbody tr:last-child td{border-bottom:none;}
+.side-card{background:#fff;border:1px solid #edebe9;border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:10px;margin-bottom:16px;}
+.side-card-title{font-weight:600;font-size:13px;color:#605e5c;margin-bottom:4px;}
+.summary-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #f3f2f1;font-size:13px;}
+.summary-row:last-child{border-bottom:none;}
+.summary-total{font-size:18px;font-weight:700;color:#0078d4;}
+.link{color:#0078d4;text-decoration:none;}
+.link:hover{text-decoration:underline;}
+@media(max-width:900px){.detail-layout{grid-template-columns:1fr;}.info-grid{grid-template-columns:1fr;}}
+</style>
+
+<div class="pg-header">
+  <div class="pg-title">{{ po.po_number }}</div>
+  <div style="display:flex;gap:8px;">
+    {% if po.status == 'Draft' %}
+    <a href="/admin/purchase-orders/{{ po.id }}/approve" class="pg-btn pg-btn-success">✓ Approve</a>
+    {% endif %}
+    <a href="/admin/purchase-orders/{{ po.id }}/pdf" target="_blank" class="pg-btn" style="background:#107c10;">🖨 Print / PDF</a>
+    <a href="/admin/purchase-orders/{{ po.id }}/edit" class="pg-btn pg-btn-outline">✎ Edit</a>
+    {% if po.project_id %}
+    <a href="/admin/project/{{ po.project_id }}?tab=costs" class="pg-btn pg-btn-outline">↗ Project</a>
+    {% endif %}
+    <a href="/admin/purchase-orders" class="pg-btn pg-btn-outline">← Back</a>
+  </div>
+</div>
+
+<div class="detail-layout">
+  <div>
+    <!-- Info -->
+    <div class="info-card">
+      <div class="info-card-header">Purchase Order Details</div>
+      <div class="info-card-body">
+        <div class="info-grid">
+          <div class="info-item">
+            <div class="lbl">PO Number</div>
+            <div class="val">{{ po.po_number }}</div>
+          </div>
+          <div class="info-item">
+            <div class="lbl">Status</div>
+            <div class="val">
+              {% if po.status == 'Draft' %}<span class="badge badge-draft">Draft</span>
+              {% elif po.status == 'Approved' %}<span class="badge badge-approved">Approved</span>
+              {% elif po.status == 'Ordered' %}<span class="badge badge-ordered">Ordered</span>
+              {% elif po.status == 'Received' %}<span class="badge badge-received">Received</span>
+              {% elif po.status == 'Cancelled' %}<span class="badge badge-cancelled">Cancelled</span>
+              {% endif %}
+            </div>
+          </div>
+          <div class="info-item">
+            <div class="lbl">Supplier</div>
+            <div class="val">{{ po.supplier }}</div>
+          </div>
+          <div class="info-item">
+            <div class="lbl">Project</div>
+            <div class="val">
+              {% if po.project_code %}
+              <a href="/admin/project/{{ po.project_id }}" class="link">{{ po.project_code }}{% if po.project_title %} — {{ po.project_title }}{% endif %}</a>
+              {% else %}—{% endif %}
+            </div>
+          </div>
+          <div class="info-item">
+            <div class="lbl">Order Date</div>
+            <div class="val">{{ po.order_date or '—' }}</div>
+          </div>
+          <div class="info-item">
+            <div class="lbl">Expected Delivery</div>
+            <div class="val">{{ po.expected_date or '—' }}</div>
+          </div>
+          {% if po.description %}
+          <div class="info-item" style="grid-column:span 2;">
+            <div class="lbl">Description</div>
+            <div class="val">{{ po.description }}</div>
+          </div>
+          {% endif %}
+          {% if po.notes %}
+          <div class="info-item" style="grid-column:span 2;">
+            <div class="lbl">Notes</div>
+            <div class="val">{{ po.notes }}</div>
+          </div>
+          {% endif %}
+          {% if po.approved_by_name %}
+          <div class="info-item">
+            <div class="lbl">Approved By</div>
+            <div class="val" style="color:#107c10;">✓ {{ po.approved_by_name }}</div>
+          </div>
+          <div class="info-item">
+            <div class="lbl">Approved At</div>
+            <div class="val">{{ po.approved_at }}</div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Items -->
+    <div class="info-card">
+      <div class="info-card-header">Items</div>
+      <table class="items-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Description</th>
+            <th style="text-align:center;">Qty</th>
+            <th style="text-align:center;">Unit</th>
+            <th style="text-align:right;">Unit Price</th>
+            <th style="text-align:right;">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+          <tr>
+            <td style="color:#605e5c;">{{ loop.index }}</td>
+            <td>{{ item.description }}</td>
+            <td style="text-align:center;">{{ item.quantity }}</td>
+            <td style="text-align:center;color:#605e5c;">{{ item.unit }}</td>
+            <td style="text-align:right;">{{ po.currency }} {{ "%.2f"|format(item.unit_price) }}</td>
+            <td style="text-align:right;font-weight:600;">{{ po.currency }} {{ "%.2f"|format(item.total_price) }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" style="text-align:center;color:#605e5c;padding:24px;">No items.</td></tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="5" style="text-align:right;">TOTAL</td>
+            <td style="text-align:right;">{{ po.currency }} {{ "%.2f"|format(po.total_amount) }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+  <!-- Side -->
+  <div>
+    <div class="side-card">
+      <div class="side-card-title">Summary</div>
+      <div class="summary-row"><span style="color:#605e5c;">Total Amount</span><span class="summary-total">{{ po.currency }} {{ "%.2f"|format(po.total_amount) }}</span></div>
+      <div class="summary-row"><span style="color:#605e5c;">Items</span><span>{{ items|length }}</span></div>
+      <div class="summary-row"><span style="color:#605e5c;">Created By</span><span>{{ po.created_by_name }}</span></div>
+    </div>
+
+    <div class="side-card">
+      {% if po.status == 'Draft' %}
+      <a href="/admin/purchase-orders/{{ po.id }}/approve" class="pg-btn pg-btn-success" style="justify-content:center;">✓ Approve PO</a>
+      {% endif %}
+      <a href="/admin/purchase-orders/{{ po.id }}/edit" class="pg-btn pg-btn-outline" style="justify-content:center;">✎ Edit</a>
+      <a href="/admin/purchase-orders/{{ po.id }}/delete"
+         onclick="return confirm('Delete this PO?')"
+         class="pg-btn pg-btn-danger" style="justify-content:center;">🗑 Delete</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends layout_template %}
+{% block content %}
+<style>
+.pg-title{font-size:18px;font-weight:600;color:#323130;margin-bottom:20px;}
+.profile-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;background:#fff;border:1px solid #edebe9;border-radius:6px;overflow:hidden;margin-bottom:16px;}
+.profile-field{padding:14px 20px;border-bottom:1px solid #edebe9;border-right:1px solid #edebe9;}
+.profile-field:nth-child(3n){border-right:none;}
+.profile-field:nth-last-child(-n+3){border-bottom:none;}
+.profile-label{font-size:11px;color:#a19f9d;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:4px;}
+.profile-value{font-size:13px;color:#323130;font-weight:500;}
+@media(max-width:768px){.profile-grid{grid-template-columns:1fr 1fr;}.profile-field:nth-child(3n){border-right:1px solid #edebe9;}.profile-field:nth-child(2n){border-right:none;}}
+</style>
+<div class="pg-title">{{ t('my_profile') if t is defined else 'My Profile' }}</div>
+<div class="profile-grid">
+  <div class="profile-field"><div class="profile-label">{{ t('name') if t is defined else 'Name' }}</div><div class="profile-value">{{ employee[1] or '-' }}</div></div>
+  <div class="profile-field"><div class="profile-label">{{ t('position') if t is defined else 'Position' }}</div><div class="profile-value">{{ employee[2] or '-' }}</div></div>
+  <div class="profile-field"><div class="profile-label">{{ t('department') if t is defined else 'Department' }}</div><div class="profile-value">{{ employee[3] or '-' }}</div></div>
+  <div class="profile-field"><div class="profile-label">{{ t('email') if t is defined else 'Email' }}</div><div class="profile-value">{{ employee[4] or '-' }}</div></div>
+  <div class="profile-field"><div class="profile-label">{{ t('phone') if t is defined else 'Phone' }}</div><div class="profile-value">{{ employee[5] or '-' }}</div></div>
+  <div class="profile-field"><div class="profile-label">{{ t('status') if t is defined else 'Status' }}</div><div class="profile-value">{{ employee[6] or '-' }}</div></div>
+  <div class="profile-field"><div class="profile-label">{{ t('address') if t is defined else 'Address' }}</div><div class="profile-value">{{ employee[7] or '-' }}</div></div>
+  <div class="profile-field"><div class="profile-label">{{ t('emergency_contact') if t is defined else 'Emergency Contact' }}</div><div class="profile-value">{{ employee[8] or '-' }}</div></div>
+  <div class="profile-field"><div class="profile-label">{{ t('contract_start') if t is defined else 'Contract Start' }}</div><div class="profile-value">{{ employee[9] or '-' }}</div></div>
+  <div class="profile-field"><div class="profile-label">{{ t('contract_end') if t is defined else 'Contract End' }}</div><div class="profile-value">{{ employee[10] or '-' }}</div></div>
+  <div class="profile-field"><div class="profile-label">{{ t('company_car') if t is defined else 'Company Car' }}</div><div class="profile-value">{{ employee[11] or '-' }}</div></div>
+  <div class="profile-field"><div class="profile-label">{{ t('vehicle_plate') if t is defined else 'Vehicle Plate' }}</div><div class="profile-value">{{ employee[12] or '-' }}</div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+.pg-btn{height:32px;padding:0 16px;background:#0078d4;color:white;border:none;border-radius:4px;font-size:13px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;}
+.pg-btn:hover{background:#106ebe;}
+.pg-btn-outline{background:#fff;color:#0078d4;border:1px solid #0078d4;}
+.pg-btn-outline:hover{background:#deecf9;}
+.pg-btn-danger{background:#c50f1f;border:none;color:white;}
+.pg-btn-danger:hover{background:#a00e1a;}
+.form-layout{display:grid;grid-template-columns:1fr 260px;gap:20px;align-items:start;}
+.form-card{background:#fff;border:1px solid #edebe9;border-radius:6px;margin-bottom:16px;}
+.form-card-header{padding:12px 16px;border-bottom:1px solid #edebe9;font-weight:600;font-size:14px;}
+.form-card-body{padding:16px;}
+.form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px;}
+.form-row{margin-bottom:16px;}
+.form-group label{display:block;font-size:12px;font-weight:600;color:#605e5c;margin-bottom:4px;}
+.form-group input,.form-group select,.form-group textarea{width:100%;height:32px;padding:0 10px;border:1px solid #8a8886;border-radius:4px;font-size:13px;color:#323130;box-sizing:border-box;}
+.form-group textarea{height:72px;padding:8px 10px;resize:vertical;}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:#0078d4;}
+.side-card{background:#fff;border:1px solid #edebe9;border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:10px;}
+@media(max-width:900px){.form-layout{grid-template-columns:1fr;}.form-row-2,.form-row-3{grid-template-columns:1fr;}}
+</style>
+
+<div class="pg-header">
+  <div class="pg-title">{% if vendor %}Edit Vendor — {{ vendor.name }}{% else %}New Vendor{% endif %}</div>
+  <a href="/admin/vendors" class="pg-btn pg-btn-outline">← Back</a>
+</div>
+
+<form method="post" action="{% if vendor %}/admin/vendors/{{ vendor.id }}/update{% else %}/admin/vendors/create{% endif %}">
+<div class="form-layout">
+  <div>
+    <div class="form-card">
+      <div class="form-card-header">Company Info</div>
+      <div class="form-card-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Vendor Name *</label>
+            <input type="text" name="name" required value="{{ vendor.name if vendor else '' }}">
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>Contact Person</label>
+            <input type="text" name="contact_person" value="{{ vendor.contact_person if vendor else '' }}">
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" name="email" value="{{ vendor.email if vendor else '' }}">
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>Phone</label>
+            <input type="text" name="phone" value="{{ vendor.phone if vendor else '' }}">
+          </div>
+          <div class="form-group">
+            <label>VAT Number</label>
+            <input type="text" name="vat_number" value="{{ vendor.vat_number if vendor else '' }}">
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>Address</label>
+            <input type="text" name="address" value="{{ vendor.address if vendor else '' }}">
+          </div>
+          <div class="form-group">
+            <label>City</label>
+            <input type="text" name="city" value="{{ vendor.city if vendor else '' }}">
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>Country</label>
+            <input type="text" name="country" value="{{ vendor.country if vendor else 'Netherlands' }}">
+          </div>
+          <div class="form-group">
+            <label>IBAN</label>
+            <input type="text" name="iban" value="{{ vendor.iban if vendor else '' }}">
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>Currency</label>
+            <select name="currency">
+              <option value="EUR" {% if not vendor or vendor.currency == 'EUR' %}selected{% endif %}>EUR</option>
+              <option value="USD" {% if vendor and vendor.currency == 'USD' %}selected{% endif %}>USD</option>
+              <option value="GBP" {% if vendor and vendor.currency == 'GBP' %}selected{% endif %}>GBP</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Payment Terms (days)</label>
+            <input type="number" name="payment_terms" value="{{ vendor.payment_terms if vendor else 30 }}">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Notes</label>
+            <textarea name="notes">{{ vendor.notes if vendor else '' }}</textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="side-card">
+    <button type="submit" class="pg-btn" style="height:36px;justify-content:center;">
+      💾 {% if vendor %}Update Vendor{% else %}Create Vendor{% endif %}
+    </button>
+    <a href="/admin/vendors" class="pg-btn pg-btn-outline" style="height:36px;justify-content:center;">Cancel</a>
+    {% if vendor %}
+    <a href="/admin/vendors/{{ vendor.id }}/delete"
+       onclick="return confirm('Delete this vendor?')"
+       class="pg-btn pg-btn-danger" style="height:36px;justify-content:center;">🗑 Delete</a>
+    {% endif %}
+  </div>
+</div>
+</form>
+{% endblock %}

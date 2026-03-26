@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+.pg-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.pg-title{font-size:18px;font-weight:600;color:#323130;}
+.pg-btn{height:32px;padding:0 16px;background:#0078d4;color:white;border:none;border-radius:4px;font-size:13px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;}
+.pg-btn:hover{background:#106ebe;}
+.erp-table-wrap{background:#fff;border:1px solid #edebe9;border-radius:6px;overflow:hidden;}
+.erp-table{width:100%;border-collapse:collapse;}
+.erp-table th{padding:10px 16px;text-align:left;font-size:12px;font-weight:600;color:#605e5c;background:#faf9f8;border-bottom:1px solid #edebe9;}
+.erp-table td{padding:10px 16px;font-size:13px;color:#323130;border-bottom:1px solid #edebe9;}
+.erp-table tbody tr:last-child td{border-bottom:none;}
+.erp-table tbody tr:hover{background:#f3f2f1;cursor:pointer;}
+.badge{display:inline-block;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:500;}
+.badge-open{background:#dff6dd;color:#107c10;}
+.badge-progress{background:#fff4ce;color:#835b00;}
+.badge-waiting{background:#f3f2f1;color:#605e5c;}
+.badge-closed{background:#fde7e9;color:#a4262c;}
+@media(max-width:900px){.erp-table-wrap{overflow-x:auto;}.erp-table{white-space:nowrap;}}
+</style>
+<div class="pg-header">
+  <div class="pg-title">{{ t('projects') if t is defined else 'Projects' }}</div>
+  <a href="/admin/project/new" class="pg-btn">+ {{ t('project_title') if t is defined else 'Create Project' }}</a>
+</div>
+<div class="erp-table-wrap"><table class="erp-table">
+<thead><tr>
+  <th>ID</th>
+  <th>{{ t('project_code') if t is defined else 'Code' }}</th>
+  <th>{{ t('project_title') if t is defined else 'Title' }}</th>
+  <th>{{ t('ship') if t is defined else 'Ship' }}</th>
+  <th>{{ t('customer') if t is defined else 'Customer' }}</th>
+  <th>{{ t('status') if t is defined else 'Status' }}</th>
+</tr></thead>
+<tbody>
+{% for project in projects %}
+<tr onclick="window.location='/admin/project/{{ project[0] }}'">
+  <td style="color:#605e5c;">{{ project[0] }}</td>
+  <td style="font-weight:500;">{{ project[1] or '' }}</td>
+  <td>{{ project[2] or '' }}</td>
+  <td>{{ project[3] or '' }}</td>
+  <td>{{ (project[4] or '') ~ ' ' ~ (project[5] or '') }}</td>
+  <td>
+    {% if project[6] == 'Open' %}<span class="badge badge-open">{{ t('open') if t is defined else 'Open' }}</span>
+    {% elif project[6] == 'In Progress' %}<span class="badge badge-progress">In Progress</span>
+    {% elif project[6] == 'Waiting Customer' %}<span class="badge badge-waiting">Waiting</span>
+    {% elif project[6] == 'Closed' %}<span class="badge badge-closed">{{ t('close') if t is defined else 'Closed' }}</span>
+    {% else %}<span class="badge badge-waiting">{{ project[6] or '-' }}</span>{% endif %}
+  </td>
+</tr>
+{% endfor %}
+{% if not projects %}<tr><td colspan="6" style="text-align:center;color:#a19f9d;padding:24px;">{{ t('no_data') if t is defined else 'No projects yet.' }}</td></tr>{% endif %}
+</tbody></table></div>
+{% endblock %}

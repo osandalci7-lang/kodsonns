@@ -1,0 +1,377 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+.pg-btn{height:32px;padding:0 16px;background:#0078d4;color:white;border:none;border-radius:4px;font-size:13px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;}
+.pg-btn:hover{background:#106ebe;}
+.pg-btn-outline{background:#fff;color:#0078d4;border:1px solid #0078d4;}
+.pg-btn-outline:hover{background:#deecf9;}
+.pg-btn-success{background:#107c10;border:none;color:white;}
+.pg-btn-success:hover{background:#0b5e0b;}
+.pg-btn-danger{background:#c50f1f;border:none;color:white;}
+.pg-btn-danger:hover{background:#a00e1a;}
+.pg-btn-sm{height:26px;padding:0 10px;font-size:12px;}
+.detail-layout{display:grid;grid-template-columns:1fr 300px;gap:20px;align-items:start;}
+.card{background:#fff;border:1px solid #edebe9;border-radius:6px;margin-bottom:16px;}
+.card-header{padding:12px 16px;border-bottom:1px solid #edebe9;font-weight:600;font-size:14px;display:flex;justify-content:space-between;align-items:center;}
+.card-body{padding:16px;}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.info-item .lbl{font-size:11px;color:#605e5c;margin-bottom:2px;}
+.info-item .val{font-size:13px;color:#323130;font-weight:500;}
+.erp-table{width:100%;border-collapse:collapse;}
+.erp-table th{padding:8px 12px;text-align:left;font-size:11px;font-weight:600;color:#605e5c;background:#faf9f8;border-bottom:1px solid #edebe9;}
+.erp-table td{padding:8px 12px;font-size:13px;color:#323130;border-bottom:1px solid #edebe9;}
+.erp-table tbody tr:last-child td{border-bottom:none;}
+.erp-table tbody tr:hover{background:#f3f2f1;}
+.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:600;}
+.badge-pending{background:#fff4ce;color:#835c00;}
+.badge-paid{background:#dff6dd;color:#107c10;}
+.badge-overdue{background:#fde7e9;color:#c50f1f;}
+.badge-draft{background:#f3f2f1;color:#605e5c;}
+.badge-approved{background:#dff6dd;color:#107c10;}
+.badge-ordered{background:#deecf9;color:#0078d4;}
+.badge-received{background:#e8f5e9;color:#1b5e20;}
+.stat-card{background:#fff;border:1px solid #edebe9;border-radius:6px;padding:14px 20px;text-align:center;}
+.stat-card .val{font-size:20px;font-weight:700;}
+.stat-card .lbl{font-size:11px;color:#605e5c;margin-top:2px;}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;}
+.tabs{display:flex;gap:0;border-bottom:2px solid #edebe9;margin-bottom:16px;}
+.tab{padding:8px 20px;font-size:13px;font-weight:500;color:#605e5c;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;}
+.tab.active{color:#0078d4;border-bottom-color:#0078d4;}
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:2000;align-items:center;justify-content:center;}
+.modal-overlay.show{display:flex;}
+.modal{background:#fff;border-radius:8px;padding:24px;width:100%;max-width:480px;box-shadow:0 8px 32px rgba(0,0,0,0.2);}
+.modal h3{font-size:15px;font-weight:600;margin-bottom:16px;}
+.form-group{margin-bottom:12px;}
+.form-group label{display:block;font-size:12px;font-weight:600;color:#605e5c;margin-bottom:4px;}
+.form-group input,.form-group select,.form-group textarea{width:100%;height:32px;padding:0 10px;border:1px solid #8a8886;border-radius:4px;font-size:13px;box-sizing:border-box;}
+.form-group textarea{height:56px;padding:8px 10px;}
+.form-group input:focus,.form-group select:focus{outline:none;border-color:#0078d4;}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;}
+.link{color:#0078d4;text-decoration:none;}
+.link:hover{text-decoration:underline;}
+@media(max-width:900px){.detail-layout{grid-template-columns:1fr;}.info-grid{grid-template-columns:1fr;}.stats-row{grid-template-columns:1fr 1fr;}}
+</style>
+
+<div class="pg-header">
+  <div class="pg-title">{{ vendor.name }}</div>
+  <div style="display:flex;gap:8px;">
+    <button class="pg-btn" onclick="document.getElementById('invoiceModal').classList.add('show')">+ Add Invoice</button>
+    <a href="/admin/vendors/{{ vendor.id }}/edit" class="pg-btn pg-btn-outline">✎ Edit</a>
+    <a href="/admin/vendors" class="pg-btn pg-btn-outline">← Back</a>
+  </div>
+</div>
+
+<div class="detail-layout">
+  <div>
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="val text-primary" style="color:#0078d4;">{{ pos|length }}</div>
+        <div class="lbl">Purchase Orders</div>
+      </div>
+      <div class="stat-card">
+        <div class="val" style="color:#835c00;">{{ vendor.currency }} {{ "%.2f"|format(total_pending) }}</div>
+        <div class="lbl">Pending Payment</div>
+      </div>
+      <div class="stat-card">
+        <div class="val" style="color:#107c10;">{{ vendor.currency }} {{ "%.2f"|format(total_paid) }}</div>
+        <div class="lbl">Total Paid</div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('pos')">Purchase Orders ({{ pos|length }})</div>
+      <div class="tab" onclick="switchTab('invoices')">Invoices ({{ invoices|length }})</div>
+    </div>
+
+    <!-- POs Tab -->
+    <div id="tab-pos" class="tab-content active">
+      <div class="card">
+        <div class="card-header">
+          <span>Purchase Orders</span>
+          <a href="/admin/purchase-orders/new?vendor_id={{ vendor.id }}" class="pg-btn pg-btn-sm">+ New PO</a>
+        </div>
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>PO Number</th>
+              <th>Project</th>
+              <th>Description</th>
+              <th>Status</th>
+              <th>Order Date</th>
+              <th>Sent Date</th>
+              <th>Amount</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for po in pos %}
+            <tr>
+              <td><a href="/admin/purchase-orders/{{ po.id }}" class="link"><strong>{{ po.po_number }}</strong></a></td>
+              <td>
+                {% if po.project_code %}
+                <a href="/admin/project/{{ po.project_id }}" class="link small">{{ po.project_code }}</a>
+                {% else %}—{% endif %}
+              </td>
+              <td style="color:#605e5c;">{{ po.description or '—' }}</td>
+              <td>
+                {% if po.status == 'Draft' %}<span class="badge badge-draft">Draft</span>
+                {% elif po.status == 'Approved' %}<span class="badge badge-approved">Approved</span>
+                {% elif po.status == 'Ordered' %}<span class="badge badge-ordered">Ordered</span>
+                {% elif po.status == 'Received' %}<span class="badge badge-received">Received</span>
+                {% else %}<span class="badge">{{ po.status }}</span>{% endif %}
+              </td>
+              <td style="color:#605e5c;font-size:12px;">{{ po.order_date or '—' }}</td>
+              <td style="color:#605e5c;font-size:12px;">{{ po.sent_date or '—' }}</td>
+              <td><strong>{{ po.currency }} {{ "%.2f"|format(po.total_amount) }}</strong></td>
+              <td><a href="/admin/purchase-orders/{{ po.id }}" class="pg-btn pg-btn-outline pg-btn-sm">View</a></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="8" style="text-align:center;color:#605e5c;padding:24px;">No purchase orders yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Invoices Tab -->
+    <div id="tab-invoices" class="tab-content">
+      <div class="card">
+        <div class="card-header">
+          <span>Invoices</span>
+          <button class="pg-btn pg-btn-sm" onclick="document.getElementById('invoiceModal').classList.add('show')">+ Add Invoice</button>
+        </div>
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>Invoice #</th>
+              <th>PO</th>
+              <th>Invoice Date</th>
+              <th>Due Date</th>
+              <th>Received</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Paid Date</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for inv in invoices %}
+            <tr>
+              <td><strong>{{ inv.invoice_number }}</strong></td>
+              <td>
+                {% if inv.po_number %}
+                <a href="/admin/purchase-orders/{{ inv.po_id }}" class="link small">{{ inv.po_number }}</a>
+                {% else %}—{% endif %}
+              </td>
+              <td style="font-size:12px;">{{ inv.invoice_date or '—' }}</td>
+              <td style="font-size:12px;">{{ inv.due_date or '—' }}</td>
+              <td style="font-size:12px;">{{ inv.received_date or '—' }}</td>
+              <td><strong>{{ inv.currency }} {{ "%.2f"|format(inv.amount) }}</strong></td>
+              <td>
+                {% if inv.status == 'Paid' %}<span class="badge badge-paid">Paid</span>
+                {% elif inv.status == 'Overdue' %}<span class="badge badge-overdue">Overdue</span>
+                {% else %}<span class="badge badge-pending">Pending</span>{% endif %}
+              </td>
+              <td style="font-size:12px;color:#107c10;">{{ inv.payment_date or '—' }}</td>
+              <td style="display:flex;gap:4px;">
+                {% if inv.status == 'Pending' %}
+                <button class="pg-btn pg-btn-success pg-btn-sm"
+                  onclick="openPayModal({{ inv.id }}, '{{ inv.invoice_number }}', {{ inv.amount }})">Pay</button>
+                {% endif %}
+                <a href="/admin/vendors/{{ vendor.id }}/invoice/{{ inv.id }}/delete"
+                   onclick="return confirm('Delete invoice?')"
+                   class="pg-btn pg-btn-danger pg-btn-sm">✕</a>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="9" style="text-align:center;color:#605e5c;padding:24px;">No invoices yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Side -->
+  <div>
+    <div class="card">
+      <div class="card-header">Vendor Info</div>
+      <div class="card-body">
+        <div class="info-grid">
+          {% if vendor.contact_person %}
+          <div class="info-item" style="grid-column:span 2;">
+            <div class="lbl">Contact Person</div>
+            <div class="val">{{ vendor.contact_person }}</div>
+          </div>
+          {% endif %}
+          {% if vendor.email %}
+          <div class="info-item" style="grid-column:span 2;">
+            <div class="lbl">Email</div>
+            <div class="val"><a href="mailto:{{ vendor.email }}" class="link">{{ vendor.email }}</a></div>
+          </div>
+          {% endif %}
+          {% if vendor.phone %}
+          <div class="info-item">
+            <div class="lbl">Phone</div>
+            <div class="val">{{ vendor.phone }}</div>
+          </div>
+          {% endif %}
+          {% if vendor.country %}
+          <div class="info-item">
+            <div class="lbl">Country</div>
+            <div class="val">{{ vendor.country }}</div>
+          </div>
+          {% endif %}
+          {% if vendor.vat_number %}
+          <div class="info-item" style="grid-column:span 2;">
+            <div class="lbl">VAT Number</div>
+            <div class="val">{{ vendor.vat_number }}</div>
+          </div>
+          {% endif %}
+          {% if vendor.iban %}
+          <div class="info-item" style="grid-column:span 2;">
+            <div class="lbl">IBAN</div>
+            <div class="val" style="font-size:12px;">{{ vendor.iban }}</div>
+          </div>
+          {% endif %}
+          <div class="info-item">
+            <div class="lbl">Currency</div>
+            <div class="val">{{ vendor.currency }}</div>
+          </div>
+          <div class="info-item">
+            <div class="lbl">Payment Terms</div>
+            <div class="val">{{ vendor.payment_terms }} days</div>
+          </div>
+          {% if vendor.notes %}
+          <div class="info-item" style="grid-column:span 2;">
+            <div class="lbl">Notes</div>
+            <div class="val" style="color:#605e5c;font-size:12px;">{{ vendor.notes }}</div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body" style="display:flex;flex-direction:column;gap:8px;">
+        <div style="font-size:12px;color:#605e5c;font-weight:600;margin-bottom:4px;">Summary</div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;padding:4px 0;border-bottom:1px solid #f3f2f1;">
+          <span style="color:#605e5c;">Total Invoiced</span>
+          <strong>{{ vendor.currency }} {{ "%.2f"|format(total_invoiced) }}</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;padding:4px 0;border-bottom:1px solid #f3f2f1;">
+          <span style="color:#835c00;">Pending</span>
+          <strong style="color:#835c00;">{{ vendor.currency }} {{ "%.2f"|format(total_pending) }}</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;padding:4px 0;">
+          <span style="color:#107c10;">Paid</span>
+          <strong style="color:#107c10;">{{ vendor.currency }} {{ "%.2f"|format(total_paid) }}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Invoice Modal -->
+<div class="modal-overlay" id="invoiceModal">
+  <div class="modal">
+    <h3>Add Invoice</h3>
+    <form method="post" action="/admin/vendors/{{ vendor.id }}/invoice/add">
+      <div class="form-group">
+        <label>Invoice Number *</label>
+        <input type="text" name="invoice_number" required>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div class="form-group">
+          <label>Invoice Date</label>
+          <input type="date" name="invoice_date">
+        </div>
+        <div class="form-group">
+          <label>Due Date</label>
+          <input type="date" name="due_date">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Link to PO</label>
+        <select name="po_id">
+          <option value="">— No PO —</option>
+          {% for po in pos %}
+          <option value="{{ po.id }}">{{ po.po_number }} — {{ po.description or po.project_code or '' }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div class="form-group">
+          <label>Amount *</label>
+          <input type="number" name="amount" step="0.01" required>
+        </div>
+        <div class="form-group">
+          <label>Currency</label>
+          <select name="currency">
+            <option value="EUR" {% if vendor.currency == 'EUR' %}selected{% endif %}>EUR</option>
+            <option value="USD" {% if vendor.currency == 'USD' %}selected{% endif %}>USD</option>
+            <option value="GBP" {% if vendor.currency == 'GBP' %}selected{% endif %}>GBP</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Received Date</label>
+        <input type="date" name="received_date">
+      </div>
+      <div class="form-group">
+        <label>Notes</label>
+        <textarea name="notes"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="pg-btn pg-btn-outline" onclick="document.getElementById('invoiceModal').classList.remove('show')">Cancel</button>
+        <button type="submit" class="pg-btn">Save Invoice</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Pay Modal -->
+<div class="modal-overlay" id="payModal">
+  <div class="modal">
+    <h3>Mark as Paid — <span id="pay-inv-number"></span></h3>
+    <form method="post" id="pay-form">
+      <div class="form-group">
+        <label>Payment Date *</label>
+        <input type="date" name="payment_date" required>
+      </div>
+      <div class="form-group">
+        <label>Payment Reference</label>
+        <input type="text" name="payment_reference" placeholder="Bank ref, transfer ID...">
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="pg-btn pg-btn-outline" onclick="document.getElementById('payModal').classList.remove('show')">Cancel</button>
+        <button type="submit" class="pg-btn pg-btn-success">Confirm Payment</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  event.target.classList.add('active');
+}
+function openPayModal(invId, invNumber, amount) {
+  document.getElementById('pay-inv-number').textContent = invNumber;
+  document.getElementById('pay-form').action = '/admin/vendors/{{ vendor.id }}/invoice/' + invId + '/pay';
+  document.getElementById('payModal').classList.add('show');
+}
+document.getElementById('invoiceModal').addEventListener('click', function(e) {
+  if(e.target === this) this.classList.remove('show');
+});
+document.getElementById('payModal').addEventListener('click', function(e) {
+  if(e.target === this) this.classList.remove('show');
+});
+</script>
+{% endblock %}

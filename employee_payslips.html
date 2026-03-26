@@ -1,0 +1,32 @@
+{% extends layout_template %}
+{% block content %}
+<style>
+.pg-title{font-size:18px;font-weight:600;color:#323130;margin-bottom:20px;}
+.ep-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;}
+.ep-card{background:#fff;border:1px solid #edebe9;border-radius:6px;padding:16px 20px;}
+.ep-card-title{font-size:13px;font-weight:600;color:#323130;margin-bottom:10px;}
+.ep-card-meta{font-size:12px;color:#605e5c;margin-bottom:4px;}
+.ep-card-btns{display:flex;gap:8px;margin-top:14px;}
+.btn-view{padding:5px 12px;background:#eff6fc;color:#0078d4;border:1px solid #c7e0f4;border-radius:4px;font-size:12px;text-decoration:none;}
+.btn-dl{padding:5px 12px;background:#dff6dd;color:#107c10;border:1px solid #9fd89f;border-radius:4px;font-size:12px;text-decoration:none;}
+.empty-msg{color:#a19f9d;font-size:13px;padding:20px 0;}
+</style>
+<div class="pg-title">{{ t('my_payslips') if t is defined else 'My Payslips' }}</div>
+{% if payslips %}
+<div class="ep-grid">
+{% for p in payslips %}
+<div class="ep-card">
+  <div class="ep-card-title">{{ t('my_payslips') if t is defined else 'Payslip' }}</div>
+  <div class="ep-card-meta"><strong>{{ t('month') if t is defined else 'Month' }}:</strong> {{ p[1] }}</div>
+  <div class="ep-card-meta"><strong>{{ t('year') if t is defined else 'Year' }}:</strong> {{ p[2] }}</div>
+  <div class="ep-card-btns">
+    <a class="btn-view" href="/static/payslips/{{ p[3] }}" target="_blank">{{ t('view') if t is defined else 'View' }}</a>
+    <a class="btn-dl" href="/static/payslips/{{ p[3] }}" download>{{ t('download') if t is defined else 'Download' }}</a>
+  </div>
+</div>
+{% endfor %}
+</div>
+{% else %}
+<div class="empty-msg">{{ t('no_data') if t is defined else 'No payslips uploaded yet.' }}</div>
+{% endif %}
+{% endblock %}

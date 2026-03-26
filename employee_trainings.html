@@ -1,0 +1,50 @@
+{% extends layout_template %}
+{% block content %}
+<style>
+.pg-title{font-size:18px;font-weight:600;color:#323130;margin-bottom:20px;}
+.ep-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;}
+.ep-card{background:#fff;border:1px solid #edebe9;border-radius:6px;padding:16px 20px;}
+.ep-card-title{font-size:13px;font-weight:600;color:#323130;margin-bottom:10px;}
+.ep-card-meta{font-size:12px;color:#605e5c;margin-bottom:4px;}
+.progress-bar{width:100%;height:8px;background:#edebe9;border-radius:4px;overflow:hidden;margin:10px 0;}
+.progress-fill{height:8px;background:#0078d4;border-radius:4px;}
+.ep-card-btns{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap;}
+.btn-prog{padding:4px 10px;background:#fff4ce;color:#835b00;border:1px solid #f0d060;border-radius:4px;font-size:11px;text-decoration:none;}
+.btn-complete{padding:4px 10px;background:#dff6dd;color:#107c10;border:1px solid #9fd89f;border-radius:4px;font-size:11px;text-decoration:none;}
+.btn-cert{padding:4px 10px;background:#eff6fc;color:#0078d4;border:1px solid #c7e0f4;border-radius:4px;font-size:11px;text-decoration:none;}
+.badge-done{display:inline-block;padding:2px 8px;background:#dff6dd;color:#107c10;border-radius:10px;font-size:11px;font-weight:500;}
+.empty-msg{color:#a19f9d;font-size:13px;padding:20px 0;}
+</style>
+<div class="pg-title">{{ t('my_trainings') if t is defined else 'My Trainings' }}</div>
+{% if trainings %}
+<div class="ep-grid">
+{% for tr in trainings %}
+<div class="ep-card">
+  <div class="ep-card-title">{{ tr["title"] }}</div>
+  <div class="ep-card-meta"><strong>{{ t('category') if t is defined else 'Category' }}:</strong> {{ tr["category"] }}</div>
+  <div class="ep-card-meta"><strong>{{ t('status') if t is defined else 'Status' }}:</strong>
+    {% if tr["progress"] == 100 %}
+      <span class="badge-done">{{ t('completed') if t is defined else 'Completed' }}</span>
+    {% else %}
+      {{ tr["progress"] }}%
+    {% endif %}
+  </div>
+  <div class="progress-bar"><div class="progress-fill" style="width:{{ tr['progress'] }}%;"></div></div>
+  <div class="ep-card-btns">
+    {% if tr["progress"] < 100 %}
+      <a class="btn-prog" href="/admin/employee/{{ user['id'] }}/training/{{ tr['training_id'] }}/progress/25">25%</a>
+      <a class="btn-prog" href="/admin/employee/{{ user['id'] }}/training/{{ tr['training_id'] }}/progress/50">50%</a>
+      <a class="btn-prog" href="/admin/employee/{{ user['id'] }}/training/{{ tr['training_id'] }}/progress/75">75%</a>
+      <a class="btn-complete" href="/admin/employee/{{ user['id'] }}/training/{{ tr['training_id'] }}/progress/100">{{ t('completed') if t is defined else 'Complete' }}</a>
+    {% endif %}
+    {% if tr["certificate_file"] %}
+      <a class="btn-cert" href="/static/trainings/certificates/{{ tr['certificate_file'] }}" target="_blank">{{ t('certificate') if t is defined else 'Certificate' }}</a>
+    {% endif %}
+  </div>
+</div>
+{% endfor %}
+</div>
+{% else %}
+<div class="empty-msg">{{ t('no_data') if t is defined else 'No trainings assigned yet.' }}</div>
+{% endif %}
+{% endblock %}

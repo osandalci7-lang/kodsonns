@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+.pg-btn{height:32px;padding:0 16px;background:#0078d4;color:white;border:none;border-radius:4px;font-size:13px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;}
+.pg-btn:hover{background:#106ebe;}
+.pg-btn-outline{background:#fff;color:#0078d4;border:1px solid #0078d4;}
+.pg-btn-outline:hover{background:#deecf9;}
+.pg-btn-danger{background:#c50f1f;border:none;}
+.pg-btn-danger:hover{background:#a00e1a;}
+.form-card{background:#fff;border:1px solid #edebe9;border-radius:6px;margin-bottom:20px;}
+.form-card-header{padding:12px 16px;border-bottom:1px solid #edebe9;font-weight:600;font-size:14px;color:#323130;}
+.form-card-body{padding:16px;}
+.form-row{display:grid;gap:16px;margin-bottom:16px;}
+.form-row-2{grid-template-columns:1fr 1fr;}
+.form-row-3{grid-template-columns:1fr 1fr 1fr;}
+.form-row-4{grid-template-columns:1fr 1fr 1fr 1fr;}
+.form-group label{display:block;font-size:12px;font-weight:600;color:#605e5c;margin-bottom:4px;}
+.form-group input,.form-group select,.form-group textarea{width:100%;height:32px;padding:0 10px;border:1px solid #8a8886;border-radius:4px;font-size:13px;color:#323130;box-sizing:border-box;}
+.form-group textarea{height:64px;padding:8px 10px;resize:vertical;}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:#0078d4;}
+.form-layout{display:grid;grid-template-columns:1fr 280px;gap:20px;align-items:start;}
+.items-table{width:100%;border-collapse:collapse;}
+.items-table th{padding:8px 12px;text-align:left;font-size:12px;font-weight:600;color:#605e5c;background:#faf9f8;border-bottom:1px solid #edebe9;}
+.items-table td{padding:6px 8px;border-bottom:1px solid #f3f2f1;}
+.items-table input{width:100%;height:28px;padding:0 8px;border:1px solid #edebe9;border-radius:3px;font-size:12px;}
+.items-table input:focus{outline:none;border-color:#0078d4;}
+.items-footer{padding:12px 16px;border-top:1px solid #edebe9;text-align:right;font-weight:700;font-size:15px;}
+.side-card{background:#fff;border:1px solid #edebe9;border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:10px;}
+.btn-remove{background:none;border:none;color:#c50f1f;cursor:pointer;font-size:14px;padding:4px 8px;}
+.btn-remove:hover{background:#fde7e9;border-radius:3px;}
+@media(max-width:900px){.form-layout{grid-template-columns:1fr;}.form-row-2,.form-row-3,.form-row-4{grid-template-columns:1fr;}}
+</style>
+
+<div class="pg-header">
+  <div class="pg-title">{% if po %}Edit PO — {{ po.po_number }}{% else %}New Purchase Order{% endif %}</div>
+  <a href="/admin/purchase-orders" class="pg-btn pg-btn-outline">← Back</a>
+</div>
+
+<form method="post" action="{% if po %}/admin/purchase-orders/{{ po.id }}/update{% else %}/admin/purchase-orders/create{% endif %}">
+<div class="form-layout">
+  <div>
+    <!-- General Info -->
+    <div class="form-card">
+      <div class="form-card-header">General Info</div>
+      <div class="form-card-body">
+        <div class="form-row form-row-2">
+          <div class="form-group">
+            <label>Vendor</label>
+            <select name="vendor_id" onchange="fillSupplier(this)">
+              <option value="">— Select Vendor —</option>
+              {% if vendor_list %}
+                {% for v in vendor_list %}
+                <option value="{{ v.id }}"
+                  {% if po and po.vendor_id == v.id %}selected
+                  {% elif selected_vendor and selected_vendor.id == v.id %}selected{% endif %}>
+                  {{ v.name }}
+                </option>
+                {% endfor %}
+              {% endif %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Supplier *</label>
+            <input type="text" name="supplier" required value="{{ po.supplier if po else '' }}" id="supplier-input">
+          </div>
+          <div class="form-group">
+            <label>Project</label>
+            <select name="project_id">
+              <option value="">— No Project —</option>
+              {% for p in projects %}
+              <option value="{{ p.id }}"
+                {% if po and po.project_id == p.id %}selected
+                {% elif selected_project and selected_project.id == p.id %}selected{% endif %}>
+                {{ p.project_code }} — {{ p.project_title or '' }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="form-row form-row-2">
+          <div class="form-group">
+            <label>Description</label>
+            <input type="text" name="description" value="{{ po.description if po else '' }}">
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <select name="status">
+              {% for s in ['Draft','Approved','Ordered','Received','Cancelled'] %}
+              <option value="{{ s }}" {% if po and po.status == s %}selected{% elif not po and s == 'Draft' %}selected{% endif %}>{{ s }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="form-row form-row-3">
+          <div class="form-group">
+            <label>Order Date</label>
+            <input type="date" name="order_date" value="{{ po.order_date if po else '' }}">
+          </div>
+          <div class="form-group">
+            <label>Expected Delivery</label>
+            <input type="date" name="expected_date" value="{{ po.expected_date if po else '' }}">
+          </div>
+          <div class="form-group">
+            <label>Currency</label>
+            <select name="currency">
+              <option value="EUR" {% if not po or po.currency == 'EUR' %}selected{% endif %}>EUR</option>
+              <option value="USD" {% if po and po.currency == 'USD' %}selected{% endif %}>USD</option>
+              <option value="GBP" {% if po and po.currency == 'GBP' %}selected{% endif %}>GBP</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Notes</label>
+            <textarea name="notes">{{ po.notes if po else '' }}</textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Items -->
+    <div class="form-card">
+      <div class="form-card-header" style="display:flex;justify-content:space-between;align-items:center;">
+        <span>Items</span>
+        <button type="button" class="pg-btn" style="height:28px;font-size:12px;" onclick="addItem()">+ Add Item</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="items-table">
+          <thead>
+            <tr>
+              <th style="width:40%">Description</th>
+              <th style="width:12%">Qty</th>
+              <th style="width:10%">Unit</th>
+              <th style="width:17%">Unit Price</th>
+              <th style="width:15%">Total</th>
+              <th style="width:6%"></th>
+            </tr>
+          </thead>
+          <tbody id="items-body">
+            {% if items %}
+              {% for item in items %}
+              <tr>
+                <td><input type="text" name="item_description" value="{{ item.description }}" required></td>
+                <td><input type="number" name="item_quantity" class="qty" step="0.01" value="{{ item.quantity }}" oninput="calcRow(this)"></td>
+                <td><input type="text" name="item_unit" value="{{ item.unit }}"></td>
+                <td><input type="number" name="item_unit_price" class="price" step="0.01" value="{{ item.unit_price }}" oninput="calcRow(this)"></td>
+                <td><input type="text" class="total-field" value="{{ '%.2f'|format(item.total_price) }}" readonly style="background:#faf9f8;"></td>
+                <td><button type="button" class="btn-remove" onclick="removeRow(this)">✕</button></td>
+              </tr>
+              {% endfor %}
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+      <div class="items-footer">Total: <span id="grand-total">0.00</span></div>
+    </div>
+  </div>
+
+  <!-- Side -->
+  <div class="side-card">
+    <button type="submit" class="pg-btn" style="height:36px;justify-content:center;">
+      💾 {% if po %}Update PO{% else %}Create PO{% endif %}
+    </button>
+    <a href="/admin/purchase-orders" class="pg-btn pg-btn-outline" style="height:36px;justify-content:center;">Cancel</a>
+    {% if po %}
+    <a href="/admin/purchase-orders/{{ po.id }}/delete"
+       onclick="return confirm('Delete this PO?')"
+       class="pg-btn pg-btn-danger" style="height:36px;justify-content:center;">🗑 Delete</a>
+    {% endif %}
+  </div>
+</div>
+</form>
+
+<script>
+const vendorNames = {
+  {% if vendor_list %}{% for v in vendor_list %}"{{ v.id }}": "{{ v.name }}",{% endfor %}{% endif %}
+};
+function fillSupplier(sel) {
+  const name = vendorNames[sel.value] || '';
+  document.getElementById('supplier-input').value = name;
+}
+function addItem() {
+  const tbody = document.getElementById('items-body');
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><input type="text" name="item_description" required></td>
+    <td><input type="number" name="item_quantity" class="qty" step="0.01" value="1" oninput="calcRow(this)"></td>
+    <td><input type="text" name="item_unit" value="pcs"></td>
+    <td><input type="number" name="item_unit_price" class="price" step="0.01" value="0" oninput="calcRow(this)"></td>
+    <td><input type="text" class="total-field" value="0.00" readonly style="background:#faf9f8;"></td>
+    <td><button type="button" class="btn-remove" onclick="removeRow(this)">✕</button></td>
+  `;
+  tbody.appendChild(tr);
+  calcGrandTotal();
+}
+function removeRow(btn) {
+  btn.closest('tr').remove();
+  calcGrandTotal();
+}
+function calcRow(input) {
+  const tr = input.closest('tr');
+  const qty = parseFloat(tr.querySelector('.qty').value) || 0;
+  const price = parseFloat(tr.querySelector('.price').value) || 0;
+  tr.querySelector('.total-field').value = (qty * price).toFixed(2);
+  calcGrandTotal();
+}
+function calcGrandTotal() {
+  let total = 0;
+  document.querySelectorAll('.total-field').forEach(f => { total += parseFloat(f.value) || 0; });
+  document.getElementById('grand-total').textContent = total.toFixed(2);
+}
+document.addEventListener('DOMContentLoaded', () => {
+  calcGrandTotal();
+  if (document.getElementById('items-body').children.length === 0) addItem();
+});
+</script>
+{% endblock %}

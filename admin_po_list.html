@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+.pg-btn{height:32px;padding:0 16px;background:#0078d4;color:white;border:none;border-radius:4px;font-size:13px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;}
+.pg-btn:hover{background:#106ebe;}
+.pg-btn-sm{height:28px;padding:0 12px;font-size:12px;}
+.erp-table-wrap{background:#fff;border:1px solid #edebe9;border-radius:6px;overflow:hidden;}
+.erp-table{width:100%;border-collapse:collapse;}
+.erp-table th{padding:10px 16px;text-align:left;font-size:12px;font-weight:600;color:#605e5c;background:#faf9f8;border-bottom:1px solid #edebe9;}
+.erp-table td{padding:10px 16px;font-size:13px;color:#323130;border-bottom:1px solid #edebe9;}
+.erp-table tbody tr:last-child td{border-bottom:none;}
+.erp-table tbody tr:hover{background:#f3f2f1;cursor:pointer;}
+.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:600;}
+.badge-draft{background:#fff4ce;color:#835c00;}
+.badge-approved{background:#dff6dd;color:#107c10;}
+.badge-ordered{background:#deecf9;color:#0078d4;}
+.badge-received{background:#e8f5e9;color:#1b5e20;}
+.badge-cancelled{background:#fde7e9;color:#c50f1f;}
+.stats-row{display:flex;gap:16px;margin-bottom:20px;flex-wrap:wrap;}
+.stat-card{background:#fff;border:1px solid #edebe9;border-radius:6px;padding:16px 24px;min-width:140px;text-align:center;}
+.stat-card .val{font-size:24px;font-weight:700;color:#0078d4;}
+.stat-card .lbl{font-size:12px;color:#605e5c;margin-top:4px;}
+.link{color:#0078d4;text-decoration:none;font-weight:500;}
+.link:hover{text-decoration:underline;}
+</style>
+
+<div class="pg-header">
+  <div class="pg-title">Purchase Orders</div>
+  <a href="/admin/purchase-orders/new" class="pg-btn">+ New PO</a>
+</div>
+
+<div class="stats-row">
+  <div class="stat-card"><div class="val">{{ pos|length }}</div><div class="lbl">Total POs</div></div>
+  <div class="stat-card"><div class="val" style="color:#835c00;">{{ pos|selectattr('status','eq','Draft')|list|length }}</div><div class="lbl">Draft</div></div>
+  <div class="stat-card"><div class="val" style="color:#107c10;">{{ pos|selectattr('status','eq','Approved')|list|length }}</div><div class="lbl">Approved</div></div>
+  <div class="stat-card"><div class="val">€ {{ "%.0f"|format(pos|sum(attribute='total_amount')) }}</div><div class="lbl">Total Value</div></div>
+</div>
+
+<div class="erp-table-wrap">
+  <table class="erp-table">
+    <thead>
+      <tr>
+        <th>PO Number</th>
+        <th>Supplier</th>
+        <th>Project</th>
+        <th>Status</th>
+        <th>Order Date</th>
+        <th>Total</th>
+        <th>Created By</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for po in pos %}
+      <tr onclick="location.href='/admin/purchase-orders/{{ po.id }}'">
+        <td><strong>{{ po.po_number }}</strong></td>
+        <td>{{ po.supplier }}</td>
+        <td>
+          {% if po.project_code %}
+          <a href="/admin/project/{{ po.project_id }}" class="link" onclick="event.stopPropagation()">
+            {{ po.project_code }}{% if po.project_title %} — {{ po.project_title }}{% endif %}
+          </a>
+          {% else %}—{% endif %}
+        </td>
+        <td>
+          {% if po.status == 'Draft' %}<span class="badge badge-draft">Draft</span>
+          {% elif po.status == 'Approved' %}<span class="badge badge-approved">Approved</span>
+          {% elif po.status == 'Ordered' %}<span class="badge badge-ordered">Ordered</span>
+          {% elif po.status == 'Received' %}<span class="badge badge-received">Received</span>
+          {% elif po.status == 'Cancelled' %}<span class="badge badge-cancelled">Cancelled</span>
+          {% else %}<span class="badge">{{ po.status }}</span>{% endif %}
+        </td>
+        <td style="color:#605e5c;">{{ po.order_date or '—' }}</td>
+        <td><strong>{{ po.currency }} {{ "%.2f"|format(po.total_amount) }}</strong></td>
+        <td style="color:#605e5c;">{{ po.created_by_name }}</td>
+        <td><a href="/admin/purchase-orders/{{ po.id }}" class="pg-btn pg-btn-sm" onclick="event.stopPropagation()">View</a></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" style="text-align:center;color:#605e5c;padding:32px;">No purchase orders found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

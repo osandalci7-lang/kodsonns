@@ -1,0 +1,153 @@
+{% extends "customer_portal_base.html" %}
+{% set active_page = 'projects' %}
+{% block content %}
+<style>
+.pg-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;}
+.pg-title{font-size:18px;font-weight:600;color:#323130;}
+.pg-subtitle{font-size:13px;color:#605e5c;margin-left:8px;font-weight:400;}
+.badge{display:inline-block;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:500;}
+.badge-open{background:#dff6dd;color:#107c10;}
+.badge-progress{background:#fff4ce;color:#835b00;}
+.badge-waiting{background:#f3f2f1;color:#605e5c;}
+.badge-closed{background:#fde7e9;color:#a4262c;}
+.ep-card{background:#fff;border:1px solid #edebe9;border-radius:6px;overflow:hidden;margin-bottom:16px;}
+.ep-card-header{padding:12px 20px;border-bottom:1px solid #edebe9;font-size:13px;font-weight:600;color:#323130;display:flex;justify-content:space-between;align-items:center;}
+.ep-card-body{padding:20px;}
+.info-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;}
+.info-field{padding:12px 20px;border-bottom:1px solid #edebe9;border-right:1px solid #edebe9;}
+.info-field:nth-child(3n){border-right:none;}
+.info-field:nth-last-child(-n+3){border-bottom:none;}
+.info-label{font-size:11px;color:#a19f9d;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:3px;}
+.info-value{font-size:13px;color:#323130;font-weight:500;}
+.note-item{padding:14px 0;border-bottom:1px solid #edebe9;}
+.note-item:last-child{border-bottom:none;}
+.note-type{font-size:12px;font-weight:600;color:#0078d4;}
+.note-text{font-size:13px;color:#323130;margin:6px 0;white-space:pre-wrap;}
+.note-date{font-size:11px;color:#a19f9d;}
+.doc-item{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #edebe9;flex-wrap:wrap;gap:8px;}
+.doc-item:last-child{border-bottom:none;}
+.btn-view{padding:3px 10px;background:#eff6fc;color:#0078d4;border:1px solid #c7e0f4;border-radius:4px;font-size:12px;text-decoration:none;}
+.btn-dl{padding:3px 10px;background:#dff6dd;color:#107c10;border:1px solid #9fd89f;border-radius:4px;font-size:12px;text-decoration:none;}
+.btn-primary{height:32px;padding:0 16px;background:#0078d4;color:#fff;border:none;border-radius:4px;font-size:13px;cursor:pointer;}
+.form-group{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;}
+.form-group label{font-size:12px;color:#605e5c;font-weight:500;}
+.form-group input,.form-group textarea{border:1px solid #edebe9;border-radius:4px;padding:6px 8px;font-size:13px;color:#323130;width:100%;box-sizing:border-box;}
+.form-group textarea{resize:vertical;height:80px;}
+.back-link{display:inline-flex;align-items:center;gap:6px;color:#605e5c;text-decoration:none;font-size:13px;margin-bottom:16px;}
+.back-link:hover{color:#323130;}
+@media(max-width:768px){.info-grid{grid-template-columns:1fr 1fr;}}
+</style>
+<a href="/customer/projects" class="back-link">← Back to Projects</a>
+<div class="pg-header">
+  <div>
+    <span class="pg-title">{{ project[1] }}</span>
+    <span class="pg-subtitle">{{ project[2] or '' }}</span>
+  </div>
+  <div>
+    {% if project[6] == 'Open' %}<span class="badge badge-open">Open</span>
+    {% elif project[6] == 'In Progress' %}<span class="badge badge-progress">In Progress</span>
+    {% elif project[6] == 'Waiting Customer' %}<span class="badge badge-waiting">Waiting</span>
+    {% elif project[6] == 'Closed' %}<span class="badge badge-closed">Closed</span>{% endif %}
+  </div>
+</div>
+<div class="ep-card">
+  <div class="ep-card-header">Project Information</div>
+  <div class="info-grid">
+    <div class="info-field"><div class="info-label">Ship</div><div class="info-value">{{ project[8] or '-' }}</div></div>
+    <div class="info-field"><div class="info-label">Tonnage</div><div class="info-value">{{ project[9] or '-' }}</div></div>
+    <div class="info-field"><div class="info-label">Flag</div><div class="info-value">{{ project[10] or '-' }}</div></div>
+    <div class="info-field"><div class="info-label">Berth</div><div class="info-value">{{ project[11] or '-' }}</div></div>
+    <div class="info-field"><div class="info-label">Company</div><div class="info-value">{{ project[12] or '-' }}</div></div>
+    <div class="info-field"><div class="info-label">Project Leader</div><div class="info-value">{{ project[15] or '-' }}</div></div>
+    <div class="info-field"><div class="info-label">Entry Date</div><div class="info-value">{{ entry_date or '-' }}</div></div>
+    <div class="info-field"><div class="info-label">Exit Date</div><div class="info-value">{{ exit_date or '-' }}</div></div>
+    <div class="info-field"><div class="info-label">Actual Budget</div><div class="info-value" style="color:#0078d4;font-weight:600;">€ {{ "{:,.2f}".format(actual_revenue or 0) }}</div></div>
+  </div>
+</div>
+{% if project_permits %}
+<div class="ep-card">
+  <div class="ep-card-header">{{ t("permits") if t is defined else "Permits" }}</div>
+  <div class="ep-card-body">
+    {% for p in project_permits %}
+    <div class="doc-item">
+      <div>
+        <div style="font-weight:500;font-size:13px;">{{ p[1]|replace("_"," ")|title }} — {{ p[2] or "-" }}</div>
+        <div style="font-size:11px;color:#a19f9d;">By: {{ p[5] or "-" }} · {{ p[4] or "-" }}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        {% if p[3] == "approved" %}<span class="badge badge-open">{{ t("approved") if t is defined else "Approved" }}</span>
+        {% elif p[3] == "rejected" %}<span class="badge badge-closed">{{ t("rejected") if t is defined else "Rejected" }}</span>
+        {% else %}<span class="badge badge-waiting">{{ t("pending") if t is defined else "Pending" }}</span>{% endif %}
+        <a href="/permits/{{ p[0] }}" class="btn-view" target="_blank">{{ t("view") if t is defined else "View" }}</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+<div class="ep-card">
+  <div class="ep-card-header">Daily Notes / Updates</div>
+  <div class="ep-card-body">
+    {% if notes %}
+      {% for note in notes %}
+      <div class="note-item">
+        <div class="note-type">{{ note[3] }}</div>
+        <div class="note-text">{{ note[4] }}</div>
+        <div class="note-date">{{ note[5] }}</div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <p style="color:#a19f9d;text-align:center;">No notes yet.</p>
+    {% endif %}
+  </div>
+</div>
+{% if documents %}
+<div class="ep-card">
+  <div class="ep-card-header">Project Documents</div>
+  <div class="ep-card-body">
+    {% for doc in documents %}
+    <div class="doc-item">
+      <div>
+        <div style="font-weight:500;">{{ doc[4] or doc[3] }}</div>
+        <div style="font-size:11px;color:#a19f9d;">{{ doc[2] }} — {{ doc[6] }}</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <a href="/uploads/project_documents/{{ doc[3] }}" class="btn-view" target="_blank">{{ t("view") if t is defined else "View" }}</a>
+        <a href="/uploads/project_documents/{{ doc[3] }}" class="btn-dl" download>{{ t("download") if t is defined else "Download" }}</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+<div class="ep-card">
+  <div class="ep-card-header">Upload Your Documents</div>
+  <div class="ep-card-body">
+    <form method="post" action="/customer/project/{{ project[0] }}/upload" enctype="multipart/form-data">
+      <div class="form-group"><label>{{ t("title") if t is defined else "Title" }}</label><input type="text" name="title" required></div>
+      <div class="form-group"><label>{{ t("description") if t is defined else "Description" }}</label><textarea name="description"></textarea></div>
+      <div class="form-group"><label>{{ t("file") if t is defined else "File" }}</label><input type="file" name="file" required style="padding:4px;"></div>
+      <button type="submit" class="btn-primary">Upload Document</button>
+    </form>
+  </div>
+</div>
+{% if uploads %}
+<div class="ep-card">
+  <div class="ep-card-header">My Uploaded Documents</div>
+  <div class="ep-card-body">
+    {% for upload in uploads %}
+    <div class="doc-item">
+      <div>
+        <div style="font-weight:500;">{{ upload[1] }}</div>
+        <div style="font-size:11px;color:#a19f9d;">{{ upload[2] or '' }} — {{ upload[4] }}</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <a href="/static/customer_project_uploads/{{ upload[3] }}" class="btn-view" target="_blank">{{ t("view") if t is defined else "View" }}</a>
+        <a href="/static/customer_project_uploads/{{ upload[3] }}" class="btn-dl" download>{{ t("download") if t is defined else "Download" }}</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

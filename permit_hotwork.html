@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+.permit-header{background:#0b1f4d;color:white;padding:14px 20px;border-radius:6px 6px 0 0;display:flex;justify-content:space-between;align-items:center;}
+.permit-header h2{margin:0;font-size:16px;font-weight:600;}
+.permit-header .sub{font-size:11px;opacity:0.7;margin-top:2px;}
+.permit-body{background:#fff;border:1px solid #edebe9;border-top:none;border-radius:0 0 6px 6px;margin-bottom:20px;}
+.permit-section{padding:16px 20px;border-bottom:1px solid #edebe9;}
+.permit-section:last-child{border-bottom:none;}
+.permit-section-title{font-size:11px;font-weight:600;color:#605e5c;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:14px;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.form-group{display:flex;flex-direction:column;gap:4px;}
+.form-group label{font-size:12px;font-weight:500;color:#323130;}
+.form-group input,.form-group select,.form-group textarea{border:1px solid #edebe9;border-radius:4px;padding:0 8px;height:32px;font-size:13px;color:#323130;width:100%;box-sizing:border-box;outline:none;}
+.form-group input:focus,.form-group select:focus{border-color:#0078d4;}
+.form-group textarea{height:72px;padding:6px 8px;resize:vertical;}
+.form-group.full{grid-column:1/-1;}
+.check-item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid #edebe9;border-radius:4px;margin-bottom:6px;cursor:pointer;}
+.check-item:hover{background:#faf9f8;}
+.check-item input[type=checkbox]{width:16px;height:16px;margin-top:2px;accent-color:#0078d4;flex-shrink:0;}
+.check-item .check-nl{font-size:13px;font-weight:500;color:#323130;}
+.check-item .check-en{font-size:11px;color:#605e5c;}
+.danger-box{background:#fde7e9;border:1px solid #f4abba;border-radius:4px;padding:10px 14px;font-size:12px;color:#a4262c;font-weight:500;margin-top:10px;}
+.success-box{background:#dff6dd;border:1px solid #9fd89f;border-radius:4px;padding:10px 14px;font-size:13px;color:#107c10;font-weight:500;margin-bottom:12px;}
+.permit-footer{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:#faf9f8;border-top:1px solid #edebe9;}
+.btn-back{height:32px;padding:0 16px;background:#fff;color:#323130;border:1px solid #edebe9;border-radius:4px;font-size:13px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;}
+.btn-submit{height:32px;padding:0 20px;background:#0078d4;color:#fff;border:none;border-radius:4px;font-size:13px;font-weight:500;cursor:pointer;}
+.btn-submit:hover{background:#106ebe;}
+</style>
+
+<div style="max-width:860px;margin:0 auto;">
+<div class="permit-header">
+  <div>
+    <div class="sub">Ver. 20/09/2024 — Norden Shipyard SMS</div>
+    <h2>HOTWORK PERMIT — Grinding / Burning / Welding — Max. 12 hours</h2>
+  </div>
+  <div style="font-size:11px;opacity:0.7;text-align:right;">Hot Work</div>
+</div>
+
+{% if success %}
+<div class="success-box" style="margin:12px 0;">✓ Permit submitted! Waiting for approval.</div>
+{% endif %}
+
+<form method="post" action="/permits/hotwork/new">
+<div class="permit-body">
+
+  <div class="permit-section">
+    <div class="permit-section-title">General Information</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Vessel *</label>
+        <select id="ship_select" name="ship_id" required>
+          <option value="">-- Select vessel --</option>
+          {% for ship in ships %}<option value="{{ ship[0] }}">{{ ship[1] }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Project</label>
+        <select id="project_select" name="project_id">
+          <option value="">-- Select project --</option>
+          {% for project in projects %}<option value="{{ project[0] }}" data-ship-id="{{ project[2] }}" {% if selected_project_id and project[0]|string == selected_project_id|string %}selected{% endif %}>{{ project[1] }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Location *</label>
+        <input type="text" name="location" required placeholder="e.g. Deck 2, Engine Room">
+      </div>
+      <div class="form-group">
+        <label>Date & Time</label>
+        <input type="datetime-local" name="permit_date" style="height:32px;">
+      </div>
+      <div class="form-group full">
+        <label>Description of work *</label>
+        <textarea name="work_description" required placeholder="Describe the hotwork activity..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="permit-section">
+    <div class="permit-section-title">Section 1: Deliberation</div>
+    <label class="check-item"><input type="checkbox" name="risk_analysis" value="1"><div><div class="check-nl">Risk analysis drawn up</div><div class="check-en">Reviewed and approved by all parties</div></div></label>
+    <label class="check-item"><input type="checkbox" name="working_method" value="1"><div><div class="check-nl">Working method drawn up</div><div class="check-en">Approved by all parties</div></div></label>
+    <label class="check-item"><input type="checkbox" name="safety_procedures" value="1"><div><div class="check-nl">Safety procedures discussed</div><div class="check-en">Explained and approved by all parties</div></div></label>
+    <label class="check-item"><input type="checkbox" name="captain_approval" value="1"><div><div class="check-nl">Captain/Officer approval given</div><div class="check-en">Captain or officer of the ship gives approval</div></div></label>
+    <label class="check-item"><input type="checkbox" name="crew_aware" value="1"><div><div class="check-nl">All crew members aware</div><div class="check-en">All crew members are informed of the works</div></div></label>
+    <label class="check-item"><input type="checkbox" name="performer_tested" value="1"><div><div class="check-nl">Performer knowledge tested</div><div class="check-en">Knowledge found to be sufficient</div></div></label>
+  </div>
+
+  <div class="permit-section">
+    <div class="permit-section-title">Section 2: Preparation</div>
+    <label class="check-item"><input type="checkbox" name="workspace_cleared" value="1"><div><div class="check-nl">Workspace cleared & protected</div><div class="check-en">Free of oil and gas. LEL measured if explosive atmosphere possible.</div></div></label>
+    <label class="check-item"><input type="checkbox" name="designated_location" value="1"><div><div class="check-nl">Welding at designated location only</div></div></label>
+    <label class="check-item"><input type="checkbox" name="ppe_selected" value="1"><div><div class="check-nl">PPE discussed and selected</div><div class="check-en">Worn throughout the entire duration of work</div></div></label>
+    <label class="check-item"><input type="checkbox" name="materials_ok" value="1"><div><div class="check-nl">Materials & PPE in good condition</div></div></label>
+    <label class="check-item"><input type="checkbox" name="fire_extinguisher" value="1"><div><div class="check-nl">Fire extinguisher(s) on location</div><div class="check-en">Minimum 2 fire extinguishers present and ready</div></div></label>
+    <label class="check-item"><input type="checkbox" name="fire_retardant" value="1"><div><div class="check-nl">Fire retardant blankets in use</div></div></label>
+    <label class="check-item"><input type="checkbox" name="fireguard_present" value="1"><div><div class="check-nl">FireGuard MUST BE NOTIFIED</div><div class="check-en">Present, notified of start/stop of works</div></div></label>
+    <label class="check-item"><input type="checkbox" name="ventilation_ok" value="1"><div><div class="check-nl">Sufficient ventilation present</div><div class="check-en">Working outdoors preferred</div></div></label>
+    <label class="check-item"><input type="checkbox" name="fire_detection_isolated" value="1"><div><div class="check-nl">Auto fire detection insulated / LOTO</div></div></label>
+    <label class="check-item"><input type="checkbox" name="first_aid_ready" value="1"><div><div class="check-nl">First-aid equipment provided</div><div class="check-en">Easy to reach and accessible</div></div></label>
+  </div>
+
+  <div class="permit-section">
+    <div class="permit-section-title">Section 3: Completion</div>
+    <label class="check-item"><input type="checkbox" name="waste_disposed" value="1"><div><div class="check-nl">Waste disposed after completion</div></div></label>
+    <label class="check-item"><input type="checkbox" name="surfaces_cooled" value="1"><div><div class="check-nl">All hot surfaces cooled down *</div></div></label>
+    <label class="check-item"><input type="checkbox" name="area_supervised" value="1"><div><div class="check-nl">Area supervised for 2 hours after *</div></div></label>
+    <div class="danger-box">⚠ No start of work before all measures above have been taken.</div>
+  </div>
+
+  <div class="permit-section">
+    <div class="permit-section-title">Authorization — Signatories</div>
+    <div class="form-grid">
+      <div class="form-group"><label>FireGuard Name</label><input type="text" name="fireguard_name" placeholder="Full name"></div>
+      <div class="form-group"><label>Project Leader Name</label><input type="text" name="project_leader_name" placeholder="Full name"></div>
+      <div class="form-group"><label>HSEQ Officer Name</label><input type="text" name="hseq_name" placeholder="Full name"></div>
+      <div class="form-group"><label>Person in Charge (Ship)</label><input type="text" name="ship_responsible_name" placeholder="Full name"></div>
+    </div>
+  </div>
+
+  <div class="permit-section">
+    <div class="permit-section-title">Remarks</div>
+    <div class="form-group"><textarea name="remarks" placeholder="Additional remarks..."></textarea></div>
+  </div>
+
+  <div class="permit-footer">
+    <a href="/permits" class="btn-back">{{ t('back') if t is defined else 'Back' }}</a>
+    <button type="submit" class="btn-submit">{{ t('submit') if t is defined else 'Submit for Approval' }}</button>
+  </div>
+</div>
+</form>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  const shipSelect = document.getElementById("ship_select");
+  const projectSelect = document.getElementById("project_select");
+  if (!shipSelect || !projectSelect) return;
+  const allOptions = Array.from(projectSelect.options);
+  function filterProjects() {
+    const shipId = shipSelect.value;
+    const currentVal = projectSelect.value;
+    while (projectSelect.options.length > 0) projectSelect.remove(0);
+    const emptyOpt = document.createElement("option");
+    emptyOpt.value = ""; emptyOpt.text = "-- Select project --";
+    projectSelect.add(emptyOpt);
+    allOptions.forEach(opt => {
+      if (opt.value === "") return;
+      if (!shipId || opt.dataset.shipId === String(shipId)) projectSelect.add(opt.cloneNode(true));
+    });
+    projectSelect.value = currentVal;
+  }
+  shipSelect.addEventListener("change", filterProjects);
+  if (shipSelect.value) filterProjects();
+});
+</script>
+{% endblock %}

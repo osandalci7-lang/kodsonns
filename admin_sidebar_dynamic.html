@@ -1,0 +1,152 @@
+<style>
+.erp-sidebar *{box-sizing:border-box;}
+.sb-user{padding:12px 16px 8px;border-bottom:1px solid #edebe9;margin-bottom:4px;}
+.sb-user-row{display:flex;align-items:center;gap:10px;}
+.sb-avatar{width:36px;height:36px;border-radius:50%;background:#0078d4;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:white;flex-shrink:0;}
+.sb-user-name{font-size:13px;font-weight:600;color:#323130;line-height:1.3;}
+.sb-user-pos{font-size:11px;color:#605e5c;line-height:1.3;}
+.sb-section{padding:4px 0;}
+.sb-sublabel{font-size:10px;font-weight:700;color:#a19f9d;text-transform:uppercase;letter-spacing:0.8px;padding:8px 16px 2px 16px;margin-top:4px;}
+.sb-label{font-size:10px;color:#a19f9d;padding:8px 16px 2px;letter-spacing:0.6px;text-transform:uppercase;font-weight:600;}
+.sb-item{display:flex;align-items:center;gap:10px;padding:7px 16px;font-size:13px;color:#605e5c;text-decoration:none;border-left:2px solid transparent;}
+.sb-item:hover{background:#f3f2f1;color:#323130;}
+.sb-item.active{color:#0078d4;border-left-color:#0078d4;background:#eff6fc;}
+.sb-item svg{width:16px;height:16px;flex-shrink:0;opacity:0.7;}
+.sb-item:hover svg,.sb-item.active svg{opacity:1;}
+.sb-divider{height:1px;background:#edebe9;margin:4px 16px;}
+.erp-content table{width:100%;border-collapse:collapse;}
+.erp-content table th,.erp-content table td{padding:10px 12px;text-align:left;border-bottom:1px solid #edebe9;font-size:13px;}
+.erp-content table th{background:#faf9f8;font-weight:600;color:#323130;}
+@media(max-width:900px){
+  .erp-content table{display:block;overflow-x:auto;white-space:nowrap;}
+  .erp-content table th,.erp-content table td{padding:8px 10px;font-size:12px;}
+}
+</style>
+{% if user %}
+<div class="sb-user">
+  <div class="sb-user-row">
+    {% if user['profile_photo'] %}
+      <img src="/static/profile_photos/{{ user['profile_photo'] }}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0;">
+    {% else %}
+      <div class="sb-avatar">{{ user['name'][:2]|upper if user['name'] else 'AD' }}</div>
+    {% endif %}
+    <div>
+      <div class="sb-user-name">{{ user['name'] }}</div>
+      <div class="sb-user-pos">{{ user['position'] or user['role'] }}</div>
+    </div>
+  </div>
+</div>
+{% endif %}
+<div class="sb-section">
+  <div class="sb-label">{% if t is defined %}{{ t('main') }}{% else %}Main{% endif %}</div>
+  <a href="{{ dashboard_url }}" class="sb-item">
+    <svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+    {% if t is defined %}{{ t('dashboard') }}{% else %}Dashboard{% endif %}
+  </a>
+  {% if has_permission(user, "employee_list_view") %}
+  <a href="/admin/employees" class="sb-item">
+    <svg viewBox="0 0 16 16" fill="currentColor"><path d="M6 7a3 3 0 100-6 3 3 0 000 6zm-4 6c0-2.2 1.8-4 4-4s4 1.8 4 4H2z"/><path d="M11 7a2 2 0 100-4 2 2 0 000 4zm2 5h2c0-1.7-1.3-3-3-3-.4 0-.8.1-1.1.2.7.7 1.1 1.7 1.1 2.8z" opacity=".6"/></svg>
+    {% if t is defined %}{{ t('employees') }}{% else %}Employees{% endif %}
+  </a>
+  {% endif %}
+  {% if has_permission(user, "visitor_view") %}
+  <a href="/admin/visitors" class="sb-item">
+    <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a3 3 0 100 6A3 3 0 008 1zM3 13c0-2.8 2.2-5 5-5s5 2.2 5 5H3z"/></svg>
+    {% if t is defined %}{{ t('visitors') }}{% else %}Visitors{% endif %}
+  </a>
+  {% endif %}
+  {% if has_permission(user, "customer_view") %}
+  <a href="/admin/customers" class="sb-item">
+    <svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="4" width="14" height="10" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4 4V3a2 2 0 014 0v1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+    {% if t is defined %}{{ t('customers') }}{% else %}Customers{% endif %}
+  </a>
+  {% endif %}
+</div>
+<div class="sb-section">
+  <div class="sb-label">{% if t is defined %}{{ t('operations') }}{% else %}Operations{% endif %}</div>
+  {% if has_permission(user, "project_view") %}
+  <a href="/admin/projects" class="sb-item">
+    <svg viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="2" width="5" height="5" rx="0.5" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="9" y="2" width="5" height="5" rx="0.5" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="2" y="9" width="5" height="5" rx="0.5" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="9" y="9" width="5" height="5" rx="0.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+    {% if t is defined %}{{ t('projects') }}{% else %}Projects{% endif %}
+  </a>
+  {% endif %}
+  {% if has_permission(user, "ship_view") %}
+  <a href="/admin/ships" class="sb-item">
+    <svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 10l2-6h8l2 6H2z" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M5 4V2h6v2M1 13h14" stroke="currentColor" stroke-width="1.2" fill="none"/></svg>
+    {% if t is defined %}{{ t('ships') }}{% else %}Ships{% endif %}
+  </a>
+  {% endif %}
+  <a href="/permits" class="sb-item">
+    <svg viewBox="0 0 16 16" fill="currentColor"><path d="M3 2h10a1 1 0 011 1v10a1 1 0 01-1 1H3a1 1 0 01-1-1V3a1 1 0 011-1z" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M5 6h6M5 9h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+    {% if t is defined %}{{ t('permits') }}{% else %}Permits{% endif %}
+  </a>
+</div>
+<div class="sb-section">
+  <div class="sb-label">{% if t is defined %}{{ t('finance_hr') }}{% else %}Finance & HR{% endif %}</div>
+  {% if user and user['role'] == 'admin' %}
+  <div class="sb-sublabel">Financial Management</div>
+  {% if has_permission(user, "vendor_view") %}
+  <a href="/admin/vendors" class="sb-item">
+    <i class="fas fa-building sb-icon"></i>
+    <span>Vendors</span>
+  </a>
+  {% endif %}
+  {% if has_permission(user, "purchase_order_view") %}
+  <a href="/admin/purchase-orders" class="sb-item">
+    <i class="fas fa-shopping-cart sb-icon"></i>
+    <span>Purchase Orders</span>
+  </a>
+  {% endif %}
+  {% if has_permission(user, "invoice_view") %}
+  <a href="/admin/invoices" class="sb-item">
+    <i class="fas fa-file-invoice sb-icon"></i>
+    <span>Invoices</span>
+  </a>
+  {% endif %}
+  <div class="sb-sublabel">Accounting</div>
+  <a href="/admin/financial" class="sb-item">
+    <svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 12L4 7l3 3 3-4 5 6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    {% if t is defined %}{{ t('financial') }}{% else %}Financial{% endif %}
+  </a>
+  <a href="/admin/sales" class="sb-item">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12L5 7l3 3 3-5 3 4"/></svg>
+    {% if t is defined %}{{ t('sales_management') }}{% else %}Sales Management{% endif %}
+  </a>
+  {% endif %}
+  {% if has_permission(user, "training_library_view") %}
+  <a href="/admin/trainings" class="sb-item">
+    <svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 3h12v9H2V3z" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M5 14h6M8 12v2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+    {% if t is defined %}{{ t('trainings') }}{% else %}Trainings{% endif %}
+  </a>
+  {% endif %}
+  {% if has_permission(user, "training_assignment_view") %}
+  <a href="/admin/training-assignments" class="sb-item">
+    <svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 4h12M2 8h8M2 12h6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+    {% if t is defined %}{{ t('assignments') }}{% else %}Assignments{% endif %}
+  </a>
+  {% endif %}
+</div>
+<div class="sb-section">
+  <div class="sb-label">{% if t is defined %}{{ t('system') }}{% else %}System{% endif %}</div>
+  {% if user and user['role'] == 'admin' %}
+  <a href="/admin/slides" class="sb-item">
+    <svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="2" width="14" height="10" rx="1" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M5 14h6M8 12v2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M6 6l3 2-3 2V6z" fill="currentColor"/></svg>
+    Safety Slides
+  </a>
+  {% endif %}
+  <a href="/admin/news" class="sb-item">
+    <svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 2h12v12H2V2z" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M5 5h6M5 8h6M5 11h3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+    {% if t is defined %}{{ t('news') }}{% else %}News{% endif %}
+  </a>
+  <a href="/admin/settings" class="sb-item">
+    <svg viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="8" r="2.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.2 3.2l1.4 1.4M11.4 11.4l1.4 1.4M3.2 12.8l1.4-1.4M11.4 4.6l1.4-1.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+    {% if t is defined %}{{ t('settings') }}{% else %}Settings{% endif %}
+  </a>
+</div>
+<div style="padding:8px 16px 16px;">
+  <div class="sb-divider" style="margin:0 0 8px;"></div>
+  <a href="/logout" class="sb-item" style="color:#a4262c;">
+    <svg viewBox="0 0 16 16" fill="currentColor"><path d="M6 2H2v12h4v-1.5H3.5v-9H6V2zm4.5 3.5L13 8l-2.5 2.5-1-1L10.5 9H6V7h4.5L9.5 6.5l1-1z"/></svg>
+    {% if t is defined %}{{ t('logout') }}{% else %}Logout{% endif %}
+  </a>
+</div>

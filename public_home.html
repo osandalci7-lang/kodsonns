@@ -1,0 +1,97 @@
+{% extends "public_base.html" %}
+{% block content %}
+<style>
+.hero{position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;padding:40px 20px;}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 20% 50%,rgba(59,130,246,0.15) 0%,transparent 60%),radial-gradient(ellipse at 80% 20%,rgba(16,185,129,0.1) 0%,transparent 50%),linear-gradient(135deg,#0a0f1e 0%,#0d1929 50%,#0a1628 100%);z-index:0;}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(59,130,246,0.05) 1px,transparent 1px),linear-gradient(90deg,rgba(59,130,246,0.05) 1px,transparent 1px);background-size:60px 60px;z-index:0;}
+.hero-content{position:relative;z-index:1;text-align:center;max-width:800px;margin-bottom:60px;}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(59,130,246,0.15);border:1px solid rgba(59,130,246,0.3);border-radius:20px;padding:6px 16px;font-size:13px;color:#93c5fd;margin-bottom:24px;}
+.hero-badge::before{content:'';width:8px;height:8px;background:#3b82f6;border-radius:50%;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.5;transform:scale(1.2);}}
+.hero-title{font-size:clamp(36px,6vw,72px);font-weight:800;line-height:1.1;margin-bottom:20px;background:linear-gradient(135deg,#fff 0%,#93c5fd 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero-sub{font-size:clamp(15px,2vw,20px);color:rgba(255,255,255,0.55);max-width:600px;margin:0 auto 40px;line-height:1.6;}
+.cards-wrap{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;max-width:1000px;width:100%;padding:0 20px;}
+.portal-card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:36px 28px;display:flex;flex-direction:column;gap:20px;transition:all 0.3s;position:relative;overflow:hidden;}
+.portal-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--accent);opacity:0;transition:opacity 0.3s;}
+.portal-card:hover{background:rgba(255,255,255,0.07);border-color:rgba(255,255,255,0.2);transform:translateY(-4px);}
+.portal-card:hover::before{opacity:1;}
+.portal-card.employee{--accent:linear-gradient(90deg,#3b82f6,#6366f1);}
+.portal-card.visitor{--accent:linear-gradient(90deg,#10b981,#06b6d4);}
+.portal-card.customer{--accent:linear-gradient(90deg,#f59e0b,#ef4444);}
+.card-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.employee .card-icon{background:rgba(59,130,246,0.15);}
+.visitor .card-icon{background:rgba(16,185,129,0.15);}
+.customer .card-icon{background:rgba(245,158,11,0.15);}
+.card-title{font-size:20px;font-weight:700;color:#fff;margin-bottom:6px;}
+.card-desc{font-size:14px;color:rgba(255,255,255,0.5);line-height:1.6;}
+.card-actions{display:flex;flex-direction:column;gap:10px;margin-top:auto;}
+.btn-main{display:block;text-align:center;padding:12px 20px;border-radius:10px;font-size:14px;font-weight:600;text-decoration:none;transition:all 0.2s;}
+.employee .btn-main{background:linear-gradient(135deg,#3b82f6,#6366f1);color:#fff;}
+.visitor .btn-main{background:linear-gradient(135deg,#10b981,#06b6d4);color:#fff;}
+.customer .btn-main{background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;}
+.btn-main:hover{opacity:0.9;transform:translateY(-1px);}
+.btn-sec{display:block;text-align:center;padding:10px 20px;border-radius:10px;font-size:13px;font-weight:500;text-decoration:none;border:1px solid rgba(255,255,255,0.15);color:rgba(255,255,255,0.7);transition:all 0.2s;}
+.btn-sec:hover{border-color:rgba(255,255,255,0.3);color:#fff;background:rgba(255,255,255,0.05);}
+.divider{width:1px;height:40px;background:rgba(255,255,255,0.1);margin:0 auto;}
+.stats{position:relative;z-index:1;display:flex;gap:48px;margin-top:48px;padding-top:48px;border-top:1px solid rgba(255,255,255,0.08);}
+.stat{text-align:center;}
+.stat-num{font-size:28px;font-weight:800;color:#fff;}
+.stat-label{font-size:12px;color:rgba(255,255,255,0.4);margin-top:4px;text-transform:uppercase;letter-spacing:0.5px;}
+@media(max-width:768px){
+  .cards-wrap{grid-template-columns:1fr;max-width:420px;}
+  .stats{gap:24px;}
+  .hero-title{font-size:36px;}
+}
+</style>
+<div class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-badge">⚓ Wervenweg 1 — Sas van Gent, Netherlands</div>
+    <h1 class="hero-title">Norden Shipyard<br>Safety Platform</h1>
+    <p class="hero-sub">Integrated safety management, project tracking and personnel management for Norden Shipyard operations.</p>
+  </div>
+  <div class="cards-wrap">
+    <div class="portal-card employee">
+      <div class="card-icon">👷</div>
+      <div>
+        <div class="card-title">Employee Portal</div>
+        <div class="card-desc">Access your payslips, contracts, documents, training records and personal dashboard.</div>
+      </div>
+      <div class="card-actions">
+        <a href="/login" class="btn-main">{{ t("login") if t is defined else "Login" }}</a>
+      </div>
+    </div>
+    <div class="portal-card visitor">
+      <div class="card-icon">🪪</div>
+      <div>
+        <div class="card-title">Visitor Access</div>
+        <div class="card-desc">Complete safety orientation and registration to request access to the shipyard premises.</div>
+      </div>
+      <div class="card-actions">
+        <a href="/visitor/register" class="btn-main">{{ t("register") if t is defined else "Register" }}</a>
+        <div class="divider"></div>
+        <a href="/visitor/login" class="btn-sec">Already registered? Login</a>
+      </div>
+    </div>
+    <div class="portal-card customer">
+      <div class="card-icon">🚢</div>
+      <div>
+        <div class="card-title">Customer Portal</div>
+        <div class="card-desc">Track your vessel's project progress, permits, documents and actual budget in real time.</div>
+      </div>
+      <div class="card-actions">
+        <a href="/customer/register" class="btn-main">{{ t("register") if t is defined else "Register" }}</a>
+        <div class="divider"></div>
+        <a href="/customer/login" class="btn-sec">Already registered? Login</a>
+      </div>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="stat-num">ISPS</div><div class="stat-label">Certified Facility</div></div>
+    <div class="stat"><div class="stat-num">24/7</div><div class="stat-label">Security</div></div>
+    <div class="stat"><div class="stat-num">ISO</div><div class="stat-label">Standards</div></div>
+    <div class="stat"><div class="stat-num">NL</div><div class="stat-label">Netherlands</div></div>
+  </div>
+</div>
+{% endblock %}

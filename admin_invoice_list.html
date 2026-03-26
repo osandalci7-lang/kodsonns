@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+.pg-btn{height:32px;padding:0 16px;background:#0078d4;color:white;border:none;border-radius:4px;font-size:13px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;}
+.pg-btn:hover{background:#106ebe;}
+.pg-btn-outline{background:#fff;color:#0078d4;border:1px solid #0078d4;}
+.pg-btn-outline:hover{background:#deecf9;}
+.pg-btn-sm{height:26px;padding:0 10px;font-size:12px;}
+.erp-table-wrap{background:#fff;border:1px solid #edebe9;border-radius:6px;overflow:hidden;}
+.erp-table{width:100%;border-collapse:collapse;}
+.erp-table th{padding:10px 16px;text-align:left;font-size:12px;font-weight:600;color:#605e5c;background:#faf9f8;border-bottom:1px solid #edebe9;}
+.erp-table td{padding:10px 16px;font-size:13px;color:#323130;border-bottom:1px solid #edebe9;}
+.erp-table tbody tr:last-child td{border-bottom:none;}
+.erp-table tbody tr:hover{background:#f3f2f1;cursor:pointer;}
+.stats-row{display:flex;gap:16px;margin-bottom:20px;flex-wrap:wrap;}
+.stat-card{background:#fff;border:1px solid #edebe9;border-radius:6px;padding:16px 24px;min-width:150px;text-align:center;}
+.stat-card .val{font-size:22px;font-weight:700;}
+.stat-card .lbl{font-size:12px;color:#605e5c;margin-top:4px;}
+.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:600;}
+.badge-pending{background:#fff4ce;color:#835c00;}
+.badge-paid{background:#dff6dd;color:#107c10;}
+.badge-overdue{background:#fde7e9;color:#c50f1f;}
+.link{color:#0078d4;text-decoration:none;font-weight:500;}
+.form-group{margin-bottom:0;}
+.form-group label{display:block;font-size:12px;font-weight:600;color:#605e5c;margin-bottom:4px;}
+.form-group input,.form-group select{width:100%;height:32px;padding:0 10px;border:1px solid #8a8886;border-radius:4px;font-size:13px;box-sizing:border-box;}
+.form-group input:focus,.form-group select:focus{outline:none;border-color:#0078d4;}
+.modal-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.4);z-index:2000;align-items:center;justify-content:center;}
+.modal-overlay.show{display:flex !important;}
+.modal{background:#fff;border-radius:8px;padding:24px;width:100%;max-width:480px;box-shadow:0 8px 32px rgba(0,0,0,0.2);max-height:90vh;overflow-y:auto;}
+.modal h3{font-size:15px;font-weight:600;margin-bottom:16px;}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;}
+.link:hover{text-decoration:underline;}
+.filter-bar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center;}
+.filter-bar select,.filter-bar input{height:32px;padding:0 10px;border:1px solid #edebe9;border-radius:4px;font-size:13px;color:#323130;}
+</style>
+
+<div class="pg-header">
+  <div class="pg-title">Invoices</div>
+  <button class="pg-btn" onclick="openNewInvoice()">+ New Invoice</button>
+</div>
+
+<div class="stats-row">
+  <div class="stat-card"><div class="val" style="color:#323130;">{{ invoices|length }}</div><div class="lbl">Total Invoices</div></div>
+  <div class="stat-card"><div class="val" style="color:#835c00;">€ {{ "%.0f"|format(total_pending) }}</div><div class="lbl">Pending</div></div>
+  <div class="stat-card"><div class="val" style="color:#c50f1f;">€ {{ "%.0f"|format(total_overdue) }}</div><div class="lbl">Overdue</div></div>
+  <div class="stat-card"><div class="val" style="color:#107c10;">€ {{ "%.0f"|format(total_paid) }}</div><div class="lbl">Paid</div></div>
+</div>
+
+<div class="filter-bar">
+  <select id="filterStatus" onchange="filterTable()">
+    <option value="">All Status</option>
+    <option value="Pending">Pending</option>
+    <option value="Paid">Paid</option>
+    <option value="Overdue">Overdue</option>
+  </select>
+  <input type="text" id="filterSearch" placeholder="Search vendor, invoice no..." oninput="filterTable()" style="width:220px;">
+</div>
+
+<div class="erp-table-wrap">
+  <table class="erp-table" id="invoiceTable">
+    <thead>
+      <tr>
+        <th>System No</th>
+        <th>Invoice No</th>
+        <th>Vendor</th>
+        <th>PO</th>
+        <th>Invoice Date</th>
+        <th>Due Date</th>
+        <th>Received</th>
+        <th>Amount</th>
+        <th>Status</th>
+        <th>Paid Date</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for inv in invoices %}
+      <tr onclick="location.href='/admin/invoices/{{ inv.id }}'"
+          data-status="{{ inv.status }}"
+          data-search="{{ inv.vendor_name|lower }} {{ inv.invoice_number|lower }} {{ inv.system_number|lower }}">
+        <td><strong style="color:#0078d4;">{{ inv.system_number or '—' }}</strong></td>
+        <td style="color:#605e5c;">{{ inv.invoice_number or '—' }}</td>
+        <td><a href="/admin/vendors/{{ inv.vendor_id }}" class="link" onclick="event.stopPropagation()">{{ inv.vendor_name or '—' }}</a></td>
+        <td>
+          {% if inv.po_number %}
+          <a href="/admin/purchase-orders/{{ inv.po_id }}" class="link" style="font-size:12px;" onclick="event.stopPropagation()">{{ inv.po_number }}</a>
+          {% else %}—{% endif %}
+        </td>
+        <td style="font-size:12px;">{{ inv.invoice_date or '—' }}</td>
+        <td style="font-size:12px;">{{ inv.due_date or '—' }}</td>
+        <td style="font-size:12px;">{{ inv.received_date or '—' }}</td>
+        <td><strong>{{ inv.currency }} {{ "%.2f"|format(inv.amount) }}</strong></td>
+        <td>
+          {% if inv.status == 'Paid' %}<span class="badge badge-paid">Paid</span>
+          {% elif inv.status == 'Overdue' %}<span class="badge badge-overdue">Overdue</span>
+          {% else %}<span class="badge badge-pending">Pending</span>{% endif %}
+        </td>
+        <td style="font-size:12px;color:#107c10;">{{ inv.payment_date or '—' }}</td>
+        <td><a href="/admin/invoices/{{ inv.id }}" class="pg-btn pg-btn-outline pg-btn-sm" onclick="event.stopPropagation()">View</a></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="11" style="text-align:center;color:#605e5c;padding:32px;">No invoices found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- New Invoice Modal -->
+<div id="newInvoiceModal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:9999;align-items:center;justify-content:center;">
+  <div style="background:#fff;border-radius:8px;padding:24px;width:90%;max-width:520px;max-height:90vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,0.3);position:relative;z-index:10000;">
+    <h3 style="font-size:15px;font-weight:600;margin-bottom:16px;">New Invoice</h3>
+    <form method="post" action="/admin/invoices/create">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div class="form-group" style="grid-column:span 2;">
+          <label>Vendor *</label>
+          <select name="vendor_id" required id="vendorSelect" onchange="loadVendorPos(this.value)">
+            <option value="">— Select Vendor —</option>
+            {% for v in vendors %}
+            <option value="{{ v.id }}">{{ v.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Invoice Number *</label>
+          <input type="text" name="invoice_number" required>
+        </div>
+        <div class="form-group">
+          <label>Link to PO</label>
+          <select name="po_id" id="poSelect">
+            <option value="">— No PO —</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Invoice Date</label>
+          <input type="date" name="invoice_date">
+        </div>
+        <div class="form-group">
+          <label>Due Date</label>
+          <input type="date" name="due_date">
+        </div>
+        <div class="form-group">
+          <label>Amount *</label>
+          <input type="number" name="amount" step="0.01" required>
+        </div>
+        <div class="form-group">
+          <label>Currency</label>
+          <select name="currency">
+            <option value="EUR">EUR</option>
+            <option value="USD">USD</option>
+            <option value="GBP">GBP</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Received Date</label>
+          <input type="date" name="received_date">
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select name="status">
+            <option value="Pending">Pending</option>
+            <option value="Paid">Paid</option>
+            <option value="Overdue">Overdue</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Notes</label>
+        <textarea name="notes" style="width:100%;height:56px;padding:8px 10px;border:1px solid #8a8886;border-radius:4px;font-size:13px;box-sizing:border-box;"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="pg-btn pg-btn-outline" onclick="closeNewInvoice()">Cancel</button>
+        <button type="submit" class="pg-btn">Save Invoice</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function filterTable() {
+  const status = document.getElementById('filterStatus').value.toLowerCase();
+  const search = document.getElementById('filterSearch').value.toLowerCase();
+  document.querySelectorAll('#invoiceTable tbody tr').forEach(tr => {
+    const rowStatus = (tr.dataset.status || '').toLowerCase();
+    const rowSearch = (tr.dataset.search || '').toLowerCase();
+    const statusOk = !status || rowStatus === status;
+    const searchOk = !search || rowSearch.includes(search);
+    tr.style.display = statusOk && searchOk ? '' : 'none';
+  });
+}
+
+function openNewInvoice() {
+  var m = document.getElementById('newInvoiceModal');
+  document.body.appendChild(m);
+  m.style.display = 'flex';
+}
+function closeNewInvoice() {
+  var m = document.getElementById('newInvoiceModal');
+  m.style.display = 'none';
+}
+document.getElementById('newInvoiceModal').addEventListener('click', function(e) {
+  if(e.target===this) closeNewInvoice();
+});
+
+// Vendor PO'larını yükle
+async function loadVendorPos(vendorId) {
+  const sel = document.getElementById('poSelect');
+  sel.innerHTML = '<option value="">— No PO —</option>';
+  if(!vendorId) return;
+  try {
+    const r = await fetch(`/admin/vendors/${vendorId}/pos-json`);
+    const pos = await r.json();
+    pos.forEach(po => {
+      const opt = document.createElement('option');
+      opt.value = po.id;
+      opt.textContent = `${po.po_number} — ${po.description || ''}`;
+      sel.appendChild(opt);
+    });
+  } catch(e) {}
+}
+</script>
+{% endblock %}

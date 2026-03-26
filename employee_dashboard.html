@@ -1,0 +1,152 @@
+{% extends layout_template %}
+{% block content %}
+<style>
+.db-welcome{margin-bottom:20px;}
+.db-welcome-name{font-size:18px;font-weight:600;color:#323130;}
+.db-welcome-sub{font-size:13px;color:#605e5c;margin-top:3px;}
+.kpi-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px;}
+.kpi-box{background:#fff;border:1px solid #edebe9;border-radius:6px;padding:14px 18px;}
+.kpi-val{font-size:22px;font-weight:700;color:#323130;line-height:1;}
+.kpi-label{font-size:11px;color:#605e5c;margin-top:4px;}
+.gate-card{background:#fff;border:1px solid #edebe9;border-radius:6px;padding:14px 20px;margin-bottom:20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.gate-info{flex:1;}
+.gate-title{font-size:13px;font-weight:600;color:#323130;}
+.gate-status{font-size:12px;margin-top:2px;color:#605e5c;}
+.gate-btns{display:flex;gap:8px;}
+.gate-btn-open{background:#107c10;color:#fff;border:none;padding:6px 16px;border-radius:4px;font-size:13px;cursor:pointer;}
+.gate-btn-open:hover{background:#0b6a0b;}
+.gate-btn-close{background:#a4262c;color:#fff;border:none;padding:6px 16px;border-radius:4px;font-size:13px;cursor:pointer;}
+.gate-btn-close:hover{background:#8e1c21;}
+.section-label{font-size:10px;font-weight:600;color:#a19f9d;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:10px;margin-top:4px;}
+.mod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-bottom:20px;}
+.mod-card{background:#fff;border:1px solid #edebe9;border-radius:6px;padding:13px 16px;text-decoration:none;color:#323130;display:flex;align-items:center;gap:10px;transition:background 0.1s,border-color 0.1s;}
+.mod-card:hover{background:#f3f2f1;border-color:#c8c6c4;}
+.mod-card svg{width:16px;height:16px;flex-shrink:0;color:#0078d4;}
+.mod-card-title{font-size:13px;font-weight:500;color:#323130;}
+.mod-card-sub{font-size:11px;color:#a19f9d;margin-top:1px;}
+@media(max-width:900px){.kpi-row{grid-template-columns:repeat(2,1fr);}.mod-grid{grid-template-columns:repeat(2,1fr);}}
+</style>
+
+<div class="db-welcome">
+  <div class="db-welcome-name">{{ t("welcome_back") if t is defined else "Welcome back" }}, {{ user["name"] if user and user["name"] else "Employee" }}</div>
+  <div class="db-welcome-sub">{{ user["position"] or user["role"] or "" }} — Norden Shipyard</div>
+</div>
+
+<div class="kpi-row">
+  <div class="kpi-box">
+    <div class="kpi-val">{{ summary.training_count }}</div>
+    <div class="kpi-label">{{ t("assigned_trainings") if t is defined else "Assigned Trainings" }}</div>
+  </div>
+  <div class="kpi-box">
+    <div class="kpi-val">{{ summary.completed_training_count }}</div>
+    <div class="kpi-label">{{ t("completed") if t is defined else "Completed" }}</div>
+  </div>
+  <div class="kpi-box">
+    <div class="kpi-val">{{ summary.document_count }}</div>
+    <div class="kpi-label">{{ t("documents") if t is defined else "Documents" }}</div>
+  </div>
+  <div class="kpi-box">
+    <div class="kpi-val" style="font-size:14px;margin-top:4px;">{{ summary.contract_status }}</div>
+    <div class="kpi-label">{{ t("my_contract") if t is defined else "Contract" }}</div>
+  </div>
+</div>
+
+{% if user["role"] == "admin" or (user["position"] and user["position"] in ["Operation Manager", "Managing Director"]) %}
+<div class="gate-card">
+  <svg width="18" height="18" viewBox="0 0 16 16" fill="#605e5c"><path d="M3 2h4v12H3V2zm6 0h4v12H9V2zM1 14h14" stroke="#605e5c" stroke-width="1.2" fill="none"/></svg>
+  <div class="gate-info">
+    <div class="gate-title">Norden Gate</div>
+    <div class="gate-status" id="gate-status-text">Checking...</div>
+  </div>
+  <div class="gate-btns">
+    <button class="gate-btn-open" onclick="gateAction('open')">{{ t("open") if t is defined else "Open" }}</button>
+    <button class="gate-btn-close" onclick="gateAction('close')">{{ t("close") if t is defined else "Close" }}</button>
+  </div>
+</div>
+<script>
+async function gateAction(a){
+  document.querySelectorAll('.gate-btn-open,.gate-btn-close').forEach(b=>b.disabled=true);
+  try{await fetch("/admin/gate/"+a,{credentials:'include'});checkGateStatus();}catch(e){}
+  document.querySelectorAll('.gate-btn-open,.gate-btn-close').forEach(b=>b.disabled=false);
+}
+async function checkGateStatus(){
+  try{
+    const r=await fetch("/admin/gate/status",{credentials:'include'});
+    const d=await r.json();
+    const el=document.getElementById("gate-status-text");
+    el.textContent="Status: "+d.status;
+    el.style.color=d.status==="open"?"#107c10":"#a4262c";
+  }catch(e){}
+}
+checkGateStatus();
+</script>
+{% endif %}
+
+<div class="section-label">{{ t("my_portal") if t is defined else "My Portal" }}</div>
+<div class="mod-grid">
+  <a href="/dashboard/profile" class="mod-card">
+    <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 7a3 3 0 100-6A3 3 0 008 7zM3 14c0-2.8 2.2-5 5-5s5 2.2 5 5H3z"/></svg>
+    <div><div class="mod-card-title">{{ t("my_profile") if t is defined else "My Profile" }}</div><div class="mod-card-sub">{{ t("personal_information") if t is defined else "Personal information" }}</div></div>
+  </a>
+  <a href="/contract" class="mod-card">
+    <svg viewBox="0 0 16 16" fill="currentColor"><path d="M3 2h7l3 3v9H3V2z" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M10 2v3h3M5 7h6M5 10h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+    <div><div class="mod-card-title">{{ t("my_contract") if t is defined else "My Contract" }}</div><div class="mod-card-sub">{{ t("view_download") if t is defined else "View & download" }}</div></div>
+  </a>
+  <a href="/payslips" class="mod-card">
+    <svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="3" width="14" height="10" rx="1" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M4 8h8M4 11h5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+    <div><div class="mod-card-title">{{ t("my_payslips") if t is defined else "My Payslips" }}</div><div class="mod-card-sub">{{ t("salary_documents") if t is defined else "Salary documents" }}</div></div>
+  </a>
+  <a href="/documents" class="mod-card">
+    <svg viewBox="0 0 16 16" fill="currentColor"><path d="M3 2h7l3 3v9H3V2z" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M10 2v3h3" stroke="currentColor" stroke-width="1.2" fill="none"/></svg>
+    <div><div class="mod-card-title">{{ t("my_documents") if t is defined else "My Documents" }}</div><div class="mod-card-sub">{{ t("health_asset_docs") if t is defined else "Health & asset docs" }}</div></div>
+  </a>
+  <a href="/trainings" class="mod-card">
+    <svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 3h12v9H2V3z" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M5 14h6M8 12v2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+    <div><div class="mod-card-title">{{ t("my_trainings") if t is defined else "My Trainings" }}</div><div class="mod-card-sub">{{ t("complete_assignments") if t is defined else "Complete assignments" }}</div></div>
+  </a>
+  <a href="/assets" class="mod-card">
+    <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1l2 4h4l-3 3 1 4-4-2-4 2 1-4-3-3h4z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+    <div><div class="mod-card-title">{{ t("my_assets") if t is defined else "My Assets" }}</div><div class="mod-card-sub">{{ t("assigned_equipment") if t is defined else "Assigned equipment" }}</div></div>
+  </a>
+</div>
+
+<div class="section-label">{{ t("operations") if t is defined else "Operations" }}</div>
+<div class="mod-grid">
+  <a href="/projects" class="mod-card">
+    <svg viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="2" width="5" height="5" rx="0.5" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="9" y="2" width="5" height="5" rx="0.5" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="2" y="9" width="5" height="5" rx="0.5" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="9" y="9" width="5" height="5" rx="0.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+    <div><div class="mod-card-title">{{ t("projects") if t is defined else "Projects" }}</div><div class="mod-card-sub">{{ t("active_projects") if t is defined else "Active projects" }}</div></div>
+  </a>
+  <a href="/permits" class="mod-card">
+    <svg viewBox="0 0 16 16" fill="currentColor"><path d="M3 2h10a1 1 0 011 1v10a1 1 0 01-1 1H3a1 1 0 01-1-1V3a1 1 0 011-1z" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M5 6h6M5 9h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+    <div><div class="mod-card-title">{{ t("permits") if t is defined else "Permits" }}</div><div class="mod-card-sub">{{ t("work_permits") if t is defined else "Work permits" }}</div></div>
+  </a>
+  <a href="/admin/ships" class="mod-card">
+    <svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 10l2-6h8l2 6H2z" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M5 4V2h6v2M1 13h14" stroke="currentColor" stroke-width="1.2" fill="none"/></svg>
+    <div><div class="mod-card-title">{{ t("ships") if t is defined else "Ships in Yard" }}</div><div class="mod-card-sub">{{ t("current_vessels") if t is defined else "Current vessels" }}</div></div>
+  </a>
+  <a href="/admin/visitors" class="mod-card">
+    <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a3 3 0 100 6A3 3 0 008 1zM3 13c0-2.8 2.2-5 5-5s5 2.2 5 5H3z"/></svg>
+    <div><div class="mod-card-title">{{ t("visitors") if t is defined else "Visitors" }}</div><div class="mod-card-sub">{{ t("visitor_management") if t is defined else "Visitor management" }}</div></div>
+  </a>
+  <a href="/admin/customers" class="mod-card">
+    <svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="4" width="14" height="10" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4 4V3a2 2 0 014 0v1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+    <div><div class="mod-card-title">{{ t("customers") if t is defined else "Customers" }}</div><div class="mod-card-sub">{{ t("customer_portal_label") if t is defined else "Customer portal" }}</div></div>
+  </a>
+  <a href="/admin/employees" class="mod-card">
+    <svg viewBox="0 0 16 16" fill="currentColor"><path d="M6 7a3 3 0 100-6 3 3 0 000 6zm-4 6c0-2.2 1.8-4 4-4s4 1.8 4 4H2z"/><path d="M11 7a2 2 0 100-4 2 2 0 000 4zm2 5h2c0-1.7-1.3-3-3-3-.4 0-.8.1-1.1.2.7.7 1.1 1.7 1.1 2.8z" opacity=".6"/></svg>
+    <div><div class="mod-card-title">{{ t("employees") if t is defined else "Employees" }}</div><div class="mod-card-sub">{{ t("staff_management") if t is defined else "Staff management" }}</div></div>
+  </a>
+  <a href="/admin/trainings" class="mod-card">
+    <svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 3h12v9H2V3z" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M5 14h6M8 12v2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+    <div><div class="mod-card-title">{{ t("trainings") if t is defined else "Training Library" }}</div><div class="mod-card-sub">{{ t("manage_courses") if t is defined else "Manage courses" }}</div></div>
+  </a>
+  <a href="/news" class="mod-card">
+    <svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 2h12v12H2V2z" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M5 5h6M5 8h6M5 11h3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+    <div><div class="mod-card-title">{{ t("news") if t is defined else "News" }}</div><div class="mod-card-sub">{{ t("company_updates") if t is defined else "Company updates" }}</div></div>
+  </a>
+  <a href="/settings" class="mod-card">
+    <svg viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="8" r="2.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.2 3.2l1.4 1.4M11.4 11.4l1.4 1.4M3.2 12.8l1.4-1.4M11.4 4.6l1.4-1.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+    <div><div class="mod-card-title">{{ t("settings") if t is defined else "Settings" }}</div><div class="mod-card-sub">{{ t("account_settings") if t is defined else "Account settings" }}</div></div>
+  </a>
+</div>
+{% endblock %}

@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+.permit-header{background:#0b1f4d;color:white;padding:14px 20px;border-radius:6px 6px 0 0;display:flex;justify-content:space-between;align-items:center;margin-bottom:0;}
+.permit-header h2{margin:0;font-size:16px;font-weight:600;}
+.permit-header .sub{font-size:11px;opacity:0.7;margin-top:2px;}
+.permit-body{background:#fff;border:1px solid #edebe9;border-top:none;border-radius:0 0 6px 6px;margin-bottom:20px;}
+.permit-section{padding:16px 20px;border-bottom:1px solid #edebe9;}
+.permit-section:last-child{border-bottom:none;}
+.permit-section-title{font-size:11px;font-weight:600;color:#605e5c;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:14px;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.form-group{display:flex;flex-direction:column;gap:4px;}
+.form-group label{font-size:12px;font-weight:500;color:#323130;}
+.form-group input,.form-group select,.form-group textarea{border:1px solid #edebe9;border-radius:4px;padding:0 8px;height:32px;font-size:13px;color:#323130;width:100%;box-sizing:border-box;outline:none;}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:#0078d4;}
+.form-group textarea{height:72px;padding:6px 8px;resize:vertical;}
+.form-group.full{grid-column:1/-1;}
+.check-item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid #edebe9;border-radius:4px;margin-bottom:6px;cursor:pointer;}
+.check-item:hover{background:#faf9f8;}
+.check-item input[type=checkbox]{width:16px;height:16px;margin-top:2px;accent-color:#0078d4;flex-shrink:0;}
+.check-item .check-nl{font-size:13px;font-weight:500;color:#323130;}
+.check-item .check-en{font-size:11px;color:#605e5c;}
+.warn-box{background:#fff4ce;border:1px solid #f0d060;border-radius:4px;padding:10px 14px;font-size:12px;color:#835b00;margin-bottom:12px;}
+.danger-box{background:#fde7e9;border:1px solid #f4abba;border-radius:4px;padding:10px 14px;font-size:12px;color:#a4262c;font-weight:500;margin-top:10px;}
+.success-box{background:#dff6dd;border:1px solid #9fd89f;border-radius:4px;padding:10px 14px;font-size:13px;color:#107c10;font-weight:500;margin-bottom:12px;}
+.permit-table{width:100%;border-collapse:collapse;font-size:12px;}
+.permit-table th{padding:8px 10px;text-align:left;font-size:11px;font-weight:600;color:#605e5c;background:#faf9f8;border:1px solid #edebe9;}
+.permit-table td{padding:4px;border:1px solid #edebe9;}
+.permit-table td input{border:none;padding:4px 6px;font-size:12px;width:100%;outline:none;background:transparent;}
+.permit-table td input:focus{background:#eff6fc;}
+.permit-footer{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:#faf9f8;border-top:1px solid #edebe9;}
+.btn-back{height:32px;padding:0 16px;background:#fff;color:#323130;border:1px solid #edebe9;border-radius:4px;font-size:13px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;}
+.btn-submit{height:32px;padding:0 20px;background:#0078d4;color:#fff;border:none;border-radius:4px;font-size:13px;font-weight:500;cursor:pointer;}
+.btn-submit:hover{background:#106ebe;}
+</style>
+
+<div style="max-width:860px;margin:0 auto;">
+<div class="permit-header">
+  <div>
+    <div class="sub">F004.V2.1 — Norden Shipyard SMS</div>
+    <h2>ENCLOSED SPACES PERMIT — Vergunning Besloten Ruimtes</h2>
+  </div>
+  <div style="font-size:11px;opacity:0.7;text-align:right;">Confined Space</div>
+</div>
+
+{% if success %}
+<div class="success-box" style="margin:12px 0;">✓ Permit submitted! Waiting for approval.</div>
+{% endif %}
+
+<form method="post" action="/permits/confined-space/new">
+<div class="permit-body">
+
+  <div class="permit-section">
+    <div class="permit-section-title">General Information</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Vessel *</label>
+        <select id="ship_select" name="ship_id" required>
+          <option value="">-- Select vessel --</option>
+          {% for ship in ships %}<option value="{{ ship[0] }}">{{ ship[1] }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Project</label>
+        <select id="project_select" name="project_id" {% if selected_project_id %}value="{{ selected_project_id }}"{% endif %}>
+          <option value="">-- Select project --</option>
+          {% for project in projects %}<option value="{{ project[0] }}" data-ship-id="{{ project[2] }}" {% if selected_project_id and project[0]|string == selected_project_id|string %}selected{% endif %}>{{ project[1] }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Location *</label>
+        <input type="text" name="location" required placeholder="e.g. Cargo Hold 2, Tank 3P">
+      </div>
+      <div class="form-group">
+        <label>Date & Time</label>
+        <input type="datetime-local" name="permit_date" style="height:32px;">
+      </div>
+      <div class="form-group full">
+        <label>Work to be done *</label>
+        <textarea name="work_description" required placeholder="Describe the work..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="permit-section">
+    <div class="warn-box">The tank watch is to remain present at the entrance and keep in contact with the person inside the enclosed space</div>
+    <div class="permit-section-title">Obligations for Tank Watch</div>
+    <label class="check-item"><input type="checkbox" name="safety_instructions" value="1"><div><div class="check-nl">Veiligheidsinstructies bekend</div><div class="check-en">Aware of safety instructions</div></div></label>
+    <label class="check-item"><input type="checkbox" name="space_investigated" value="1"><div><div class="check-nl">Besloten ruimte onderzocht</div><div class="check-en">Enclosed space has been investigated</div></div></label>
+    <label class="check-item"><input type="checkbox" name="adjacent_investigated" value="1"><div><div class="check-nl">Aangrenzende ruimtes onderzocht</div><div class="check-en">Spaces next to enclosed space have been investigated</div></div></label>
+    <label class="check-item"><input type="checkbox" name="ventilation_present" value="1"><div><div class="check-nl">Voldoende ventilatie aanwezig</div><div class="check-en">Sufficient means of ventilation present</div></div></label>
+    <label class="check-item"><input type="checkbox" name="low_voltage_lighting" value="1"><div><div class="check-nl">Verlichting onder veilige spanning</div><div class="check-en">Low voltage lighting present</div></div></label>
+    <label class="check-item"><input type="checkbox" name="low_voltage_equipment" value="1"><div><div class="check-nl">Gereedschap onder veilige spanning</div><div class="check-en">Equipment under low voltage</div></div></label>
+    <label class="check-item"><input type="checkbox" name="safe_working_conditions" value="1"><div><div class="check-nl">Werkvoorwaarden vastgesteld</div><div class="check-en">Safe working conditions agreed</div></div></label>
+    <label class="check-item"><input type="checkbox" name="ppe_in_use" value="1"><div><div class="check-nl">Persoonlijke beschermingsmiddelen worden gebruikt</div><div class="check-en">Personal protective equipment in use</div></div></label>
+    <label class="check-item"><input type="checkbox" name="other_risks_examined" value="1"><div><div class="check-nl">Andere risico's beoordeeld</div><div class="check-en">Other risks of this work have been examined</div></div></label>
+    <div class="danger-box">No start of work before all measures mentioned above have been taken</div>
+  </div>
+
+  <div class="permit-section">
+    <div class="permit-section-title">Atmosphere Measurements</div>
+    <table class="permit-table">
+      <thead><tr><th>#</th><th>Date</th><th>Time</th><th>O2 (%)</th><th>LEL (%)</th><th>PPM</th></tr></thead>
+      <tbody>
+        {% for i in range(5) %}
+        <tr>
+          <td style="text-align:center;color:#605e5c;padding:6px;">{{ i+1 }}</td>
+          <td><input type="date" name="atm_date_{{ i }}"></td>
+          <td><input type="time" name="atm_time_{{ i }}"></td>
+          <td><input type="number" name="atm_o2_{{ i }}" step="0.1" placeholder="20.9" style="text-align:center;"></td>
+          <td><input type="number" name="atm_lel_{{ i }}" step="0.1" placeholder="0" style="text-align:center;"></td>
+          <td><input type="number" name="atm_ppm_{{ i }}" placeholder="0" style="text-align:center;"></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div style="font-size:11px;color:#605e5c;margin-top:6px;font-style:italic;">* Measurements may only be taken by qualified people with certified equipment</div>
+  </div>
+
+  <div class="permit-section">
+    <div class="permit-section-title">Entry List</div>
+    <table class="permit-table">
+      <thead><tr><th>Date</th><th>Name</th><th>Time In</th><th>Time Out</th></tr></thead>
+      <tbody>
+        {% for i in range(6) %}
+        <tr>
+          <td><input type="date" name="entry_date_{{ i }}"></td>
+          <td><input type="text" name="entry_name_{{ i }}" placeholder="Full name"></td>
+          <td><input type="time" name="entry_in_{{ i }}"></td>
+          <td><input type="time" name="entry_out_{{ i }}"></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="permit-section">
+    <div class="permit-section-title">Remarks</div>
+    <div class="form-group">
+      <textarea name="remarks" placeholder="Additional remarks..."></textarea>
+    </div>
+  </div>
+
+  <div class="permit-footer">
+    <a href="/permits" class="btn-back">{{ t('back') if t is defined else 'Back' }}</a>
+    <button type="submit" class="btn-submit">{{ t('submit') if t is defined else 'Submit for Approval' }}</button>
+  </div>
+</div>
+</form>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  const shipSelect = document.getElementById("ship_select");
+  const projectSelect = document.getElementById("project_select");
+  if (!shipSelect || !projectSelect) return;
+  const allOptions = Array.from(projectSelect.options);
+  function filterProjects() {
+    const shipId = shipSelect.value;
+    const currentVal = projectSelect.value;
+    while (projectSelect.options.length > 0) projectSelect.remove(0);
+    const emptyOpt = document.createElement("option");
+    emptyOpt.value = ""; emptyOpt.text = "-- Select project --";
+    projectSelect.add(emptyOpt);
+    allOptions.forEach(opt => {
+      if (opt.value === "") return;
+      if (!shipId || opt.dataset.shipId === String(shipId)) projectSelect.add(opt.cloneNode(true));
+    });
+    projectSelect.value = currentVal;
+  }
+  shipSelect.addEventListener("change", filterProjects);
+  if (shipSelect.value) filterProjects();
+});
+</script>
+{% endblock %}
